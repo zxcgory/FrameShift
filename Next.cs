@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Linq;
 using System.Collections.Generic;
@@ -153,21 +153,23 @@ partial class GamePanel {
  var p=Box(body);T(p,L("Что нужно сделать?","What would you like to do?"),19,white,true,12);
  foreach(int i in new[]{1,5,18,19,4,11,13,14}){if(tier==0&&(i==11||i==13))continue;int j=i;var r=Row(p);r.Margin=new Thickness(0,0,0,7);Btn(r,Title61(j),()=>Go(j),false,185);T(r,Hint61(j),14,muted).VerticalAlignment=VerticalAlignment.Center;}
  p=Box(body);T(p,L("Сообщить об ошибке","Report an issue"),19,white,true,10);
- var data="FrameShift 8.0.1 Preview\nOS "+Environment.OSVersion.Version+"\n"+Topology()+"\nDXGI unavailable: "+liveFailed+"\nGPU counters: "+(val[1]!="—")+"\nTemperature sensor: "+(sensors[1]!="—");
+ var data="FrameShift 8.1.9 Preview\nOS "+Environment.OSVersion.Version+"\n"+Topology()+"\nDXGI unavailable: "+liveFailed+"\nGPU counters: "+(val[1]!="—")+"\nTemperature sensor: "+(sensors[1]!="—");
  T(p,data,14,muted,false,8);var row=Row(p);Btn(row,L("Сохранить TXT","Save TXT"),()=>{var d=new SaveFileDialog{FileName="FrameShift-report.txt",Filter="Text|*.txt"};if(d.ShowDialog(this)==true)File.WriteAllText(d.FileName,data);});
  Btn(row,L("Открыть GitHub Issues","Open GitHub Issues"),()=>{var slug=e.Read("github61.txt").FirstOrDefault()??"";if(!System.Text.RegularExpressions.Regex.IsMatch(slug,@"^[a-zA-Z0-9_-]+/[a-zA-Z0-9_-][a-zA-Z0-9_.-]*$")){Go(17);return;}Process.Start(new ProcessStartInfo("https://github.com/"+slug+"/issues/new"){UseShellExecute=true});});
  T(p,L("Отчёт содержит только данные выше. Ничего не отправляется автоматически. Репозиторий задаётся в «Обмен и версии».","Only the fields above are exported. No automatic uploads. Set a repository under Share & updates."),13,muted).Margin=new Thickness(0,10,0,0);}
  bool showRam=true,showLoad=true,showFrame=true;
- string DisplayText62(bool active,bool hot){
+ string DisplayText62(bool active,bool hot,bool demo=false){
+ if(demo)return (showFrame?"244 FPS     1% Low  176     4.1 ms\n":"")+(showLoad?"CPU  34%    65 °C\nGPU  81%    72 °C":"")+(showRam?"\nRAM  52%":"");
  return (hot?L("Порог температуры ","Temperature threshold ")+threshold+" °C\n":"")+(active&&showFrame?liveText+"\n":"")+
- (showLoad||hot?"CPU  "+val[0]+"    "+sensors[1]+"\nGPU  "+val[1]+"    "+sensors[0]:"")+(showRam?"    RAM  "+val[2]:"");}
- void EditOverlay62(){
- var p=Box(body);T(p,L("Предпросмотр","Preview"),18,white,true,6);
- var label=T(p,"",15,mint,true,10);updates.Add(()=>label.Text=DisplayText62(true,false));var r=Row(p);
+ (showLoad||hot?"CPU  "+val[0]+"    "+sensors[1]+"\nGPU  "+val[1]+"    "+sensors[0]:"")+(showRam?(showLoad||hot?"\nRAM  ":"RAM  ")+val[2]:"");}
+ void EditOverlay62(Panel p){
+ var r=Row(p);
+ // Metric toggles
  for(int i=0;i<3;i++){int j=i;Btn(r,new[]{"FPS","CPU / GPU","RAM"}[i],()=>{if(j==0)showFrame=!showFrame;if(j==1)showLoad=!showLoad;if(j==2)showRam=!showRam;if(!showFrame&&!showLoad&&!showRam)showFrame=true;File.WriteAllText(e.Data("overlay62.txt"),(showFrame?"1":"0")+(showLoad?"1":"0")+(showRam?"1":"0"));Go(4);},new[]{showFrame,showLoad,showRam}[i]);}
- Btn(r,desktop?L("Скрыть мини-панель","Hide desktop panel"):L("На рабочий стол","Desktop panel"),()=>{desktop=!desktop;Go(4);});}
-  static bool light;
+ Btn(r,small81?L("Полный вид","Full"):L("Компактный вид","Compact"),()=>Action81(2));}
+  static bool light,black81;
  static string Palette62(string s){
+ if(black81){switch(s){case ink:case "#10131B":case "#101622":return "#000000";case card:return "#101010";case "#262D3E":case "#21293B":return "#222222";case "#323747":return "#303030";case muted:return "#BEBEBE";case white:return "#FFFFFF";}}
  if(!light)return s;
  switch(s){case ink:return "#F2F4F9";case card:return "#FFFFFF";case white:return "#152238";case muted:return "#52647D";case mint:return "#087965";case "#10131B":return "#E8EDF6";case "#262D3E":return "#DDE5F2";case "#21293B":return "#F1F4FB";case "#FFBB71":case "#FFC575":case "#FFBF78":case "#FFC17F":return "#944200";case "#5DB4FF":return "#126DC5";case "#252B38":return "#E5EAF3";default:return s;}}
  int[] order62={0,1,2};
@@ -180,9 +182,9 @@ partial class GamePanel {
  void Paint62(){Background=frame56.Background=B(ink);var bar=(DockPanel)((Border)frame56.Children[0]).Child;bar.Background=B("#10131B");foreach(var t in logo56.Children.OfType<TextBlock>())t.Foreground=B(white);mode56.Foreground=B(muted);foreach(var b in bar.Children.OfType<StackPanel>().SelectMany(z=>z.Children.OfType<Button>()))b.Foreground=B(white);((Border)root.Children[0]).Background=B("#10131B");ApplyLook();}
  void Appearance62(){
  var p=Box(body);T(p,L("Внешний вид","Appearance"),18,white,true,6);T(p,L("Перетаскивай карточки загрузки на главной. Компактный режим скрывает лишние блоки.","Drag usage cards on the dashboard. Compact mode hides secondary blocks."),14,muted,false,12);
- var r=Row(p);Btn(r,light?L("Тёмная тема","Dark theme"):L("Светлая тема","Light theme"),()=>{
- light=!light;File.WriteAllText(e.Data("light62.ini"),light?"1":"0");
- Paint62();Go(7);});
+ var r=Row(p);foreach(int i in new[]{0,1,2})Btn(r,i==2?"Full Black":i==1?L("Светлая","Light"):L("Тёмная","Dark"),()=>{light=i==1;black81=i==2;File.WriteAllText(e.Data("light62.ini"),i.ToString());Paint62();Go(7);},i==(black81?2:light?1:0));
+
+
  Btn(r,compact?L("Полная главная","Full dashboard"):L("Компактная главная","Compact dashboard"),()=>{compact=!compact;File.WriteAllText(e.Data("compact62.ini"),compact?"1":"0");Go(0);});}
  void Init62(){
  compact=e.Read("compact62.ini").FirstOrDefault()=="1";string seq=e.Read("order62.txt").FirstOrDefault();

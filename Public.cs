@@ -1,4 +1,4 @@
-using System.Windows.Media;
+﻿using System.Windows.Media;
 using System;
 using System.IO;
 using F=System.Windows.Forms;
@@ -134,10 +134,10 @@ partial class GamePanel {
  var box=new TextBox{Text=e.Read("github61.txt").FirstOrDefault()??"",FontSize=15,Padding=new Thickness(8),MaxLength=150,Margin=new Thickness(0,0,0,8)};p.Children.Add(box);
  var status61=T(p,"",14,mint,false,6);Btn(p,L("Проверить версию","Check version"),async ()=>{
  string slug=box.Text.Trim();if(!System.Text.RegularExpressions.Regex.IsMatch(slug,@"^[a-zA-Z0-9_-]+/[a-zA-Z0-9_-][a-zA-Z0-9_.-]*$")){status61.Text=L("Введи владельца и имя проекта","Enter owner/repository");return;}
- try{File.WriteAllText(e.Data("github61.txt"),slug);using(var client=new System.Net.WebClient()){client.Headers["User-Agent"]="FrameShift/8.0.1";
+ try{File.WriteAllText(e.Data("github61.txt"),slug);using(var client=new System.Net.WebClient()){client.Headers["User-Agent"]="FrameShift/8.1.9";
  var json=await client.DownloadStringTaskAsync(new Uri("https://api.github.com/repos/"+slug+"/releases/latest"));
  var match=System.Text.RegularExpressions.Regex.Match(json,"\"tag_name\"\\s*:\\s*\"([a-zA-Z0-9._-]{1,60})\"");
- status61.Text=match.Success?"GitHub: "+match.Groups[1].Value+"    ·    FrameShift 8.0.1-preview":L("Релиз не найден","No release found");}}
+ status61.Text=match.Success?"GitHub: "+match.Groups[1].Value+"    ·    FrameShift 8.1.9-preview":L("Релиз не найден","No release found");}}
  catch{status61.Text=L("Проверь сеть и наличие опубликованного релиза.","Check the network and published releases.");}});}
  
  string[] menu61={"Главная","Игры","Профили игр","Очистка ОЗУ","Оверлей","Замер FPS","Проверка сети","Настройки","","Анализ FPS","Отчёты","Файлы и диск","Автозагрузка","Копии настроек","Начало работы","Задержка ввода","Тест мыши","Обмен и версии"};

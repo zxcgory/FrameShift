@@ -9,19 +9,19 @@ using System.Windows.Media;
 using Microsoft.Win32;
 partial class GamePanel {
  partial class Shell {
- string Name63(int i){if(i>=27)return (english?new[]{"App rules","Automation","Sessions","Transfer & updates"}:new[]{"Правила приложений","Автоматизация","Сессии","Перенос и обновления"})[i-27];if(i==26)return L("Защита приложений","App protection");return (english?new[]{"PC check","Windows","Registry","Undo changes"}:new[]{"Проверка ПК","Windows","Реестр","Откат изменений"})[i-22];}
- string Hint63(int i){if(i>=27)return (english?new[]{"Per-game background actions","Startup, recording and recovery","Recorded DXGI frames • lows use 0.01 ms bins","Local files and trusted releases"}:new[]{"Отдельные действия для каждой игры","Запуск, запись и восстановление","Кадры DXGI • для Low время округляется до 0,01 мс","Локальные файлы и доверенные релизы"})[i-27];if(i==26)return L("Для всех игр • Настройки сохраняются сразу","All games • Changes save immediately");return (english?new[]{"Read-only • This account","Review one preference at a time","Check startup entries and uninstall commands","Original values saved before changes"}:new[]{"Только чтение  •  Текущая учётная запись","Выберите параметр для просмотра изменений","Проверка автозагрузки и команд удаления программ","Исходные значения сохранены перед изменением"})[i-22];}
+ string Name63(int i){if(i==31)return L("Горячие клавиши","Shortcuts");if(i>=27)return (english?new[]{"App rules","Automation","Sessions","Transfer & updates"}:new[]{"Правила приложений","Автоматизация","Сессии","Перенос и обновления"})[i-27];if(i==26)return L("Защита приложений","App protection");return (english?new[]{"PC check","Windows","Registry","Undo changes"}:new[]{"Проверка ПК","Windows","Реестр","Откат изменений"})[i-22];}
+ string Hint63(int i){if(i==31)return L("Работают и в трее","Also active in the tray");if(i>=27)return (english?new[]{"Per-game background actions","Startup, recording and recovery","Recorded DXGI frames • lows use 0.01 ms bins","Local files and trusted releases"}:new[]{"Отдельные действия для каждой игры","Запуск, запись и восстановление","Кадры DXGI • для Low время округляется до 0,01 мс","Локальные файлы и доверенные релизы"})[i-27];if(i==26)return L("Для всех игр • Настройки сохраняются сразу","All games • Changes save immediately");return (english?new[]{"Read-only • This account","Review one preference at a time","Check startup entries and uninstall commands","Original values saved before changes"}:new[]{"Только чтение  •  Текущая учётная запись","Выберите параметр для просмотра изменений","Проверка автозагрузки и команд удаления программ","Исходные значения сохранены перед изменением"})[i-22];}
  void Nav63(int k){
- var groups=new[]{new[]{0,22,21},new[]{1,2,27},new[]{23,26,24,20,12,15,16},new[]{3,11},new[]{5,29,18,9,19,10,4,6},new[]{25,13},new[]{28,7,30,14,17}};
+ var groups=new[]{new[]{0,22,21},new[]{1,2,27},new[]{23,26,24,20,12,15,16},new[]{3,11},new[]{5,29,18,9,19,10,4,6},new[]{25,13},new[]{28,31,7,30,14,17}};
  var names=english?new[]{"Home","Games","Optimization","Cleanup","Monitoring","Recovery","Settings"}:new[]{"Главная","Игры","Оптимизация","Очистка","Мониторинг","Восстановление","Настройки"};
- var tabs=new WrapPanel{Margin=new Thickness(0,0,0,12)};body.Children.Add(tabs);
+ var tabs=tabs81;tabs.Children.Clear();tabs.Margin=new Thickness(24,14,12,0);
  for(int i=0;i<groups.Length;i++){
  var g=groups[i];bool on=g.Contains(k);var b=Btn(left,"",()=>Go(g[0]),on,174);
  b.Padding=new Thickness(6,11,6,11);if(!on)b.Background=Brushes.Transparent;
  var row=new StackPanel{Width=154,Orientation=Orientation.Horizontal};var color=on?"#FFFFFF":muted;
  var icon=T(row,"\uE80F\uE7FC\uE945\uE74D\uE9D2\uE777\uE713"[i].ToString(),16,color);icon.FontFamily=new FontFamily("Segoe MDL2 Assets");icon.Width=26;
  T(row,names[i],13,color,true);b.Content=row;System.Windows.Automation.AutomationProperties.SetName(b,names[i]);
- if(on)foreach(int j in g){var tab=Btn(tabs,Title61(j),()=>Go(j),false);tab.ToolTip=Hint61(j);tab.Padding=new Thickness(12,7,12,7);if(j!=k){tab.Background=Brushes.Transparent;tab.Foreground=B(muted);}else tab.Foreground=B(mint);}
+ if(on)foreach(int j in g){var tab=Btn(tabs,j==7?L("Вид","Theme"):j==30?L("Обновления","Updates"):j==17?L("Обмен","Share"):Title61(j),()=>Go(j),false);tab.ToolTip=Hint61(j);tab.Padding=new Thickness(10,7,10,7);tab.Margin=new Thickness(0,0,5,4);if(j!=k){tab.Background=Brushes.Transparent;tab.Foreground=B(muted);}else tab.Foreground=B(mint);}
  }}
  void Home63(){var r=Row(body);Btn(r,L("Проверить компьютер","Check PC"),()=>Go(22),true);T(r,L("   Windows и автозагрузка  ·  Без изменений","   Windows and startup  ·  Read only"),14,muted).VerticalAlignment=VerticalAlignment.Center;}
  static readonly string[] paths63={@"Software\Microsoft\GameBar",@"Software\Microsoft\Windows\CurrentVersion\GameDVR",@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"};

@@ -40,10 +40,17 @@ partial class GamePanel {
  void ApplyLook(){
  if(System.Text.RegularExpressions.Regex.IsMatch(custom,"^#[a-fA-F0-9]{6}$"))accent=custom;
  root.Background=B(ink);
- if(File.Exists(wallpaper))try{var bmp=new System.Windows.Media.Imaging.BitmapImage();bmp.BeginInit();bmp.DecodePixelWidth=1600;bmp.CacheOption=System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;bmp.UriSource=new Uri(wallpaper);bmp.EndInit();root.Background=new ImageBrush(bmp){Stretch=Stretch.UniformToFill,Opacity=.28};}catch{}
+ if(!black81&&File.Exists(wallpaper))try{var bmp=new System.Windows.Media.Imaging.BitmapImage();bmp.BeginInit();bmp.DecodePixelWidth=1600;bmp.CacheOption=System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;bmp.UriSource=new Uri(wallpaper);bmp.EndInit();root.Background=new ImageBrush(bmp){Stretch=Stretch.UniformToFill,Opacity=.28};}catch{}
  }
  void Store6(){File.WriteAllLines(e.Data("display6.ini"),new[]{overlay?"1":"0",alerts?"1":"0",reverse?"1":"0",anchor.ToString(),threshold.ToString(),opacity.ToString(),wallpaper,custom});ApplyLook();Go(page);}
- void LiveTick(){if(Idle80()&&reader==null&&!desktop&&!alerts&&(!overlay&&!recording||pid==0))return;
+ static bool Visible814(bool enabled,int game,int foreground,bool test,bool warning){
+ return test||warning||(enabled&&game>0&&game==foreground);}
+ bool GameFront814(){
+ int foreground;GetWindowThreadProcessId(GetForegroundWindow(),out foreground);
+ return Visible814(overlay,pid,foreground,false,false);}
+ void LiveTick(){
+ if(floating!=null&&floating.IsVisible&&!desktop&&!alerts&&!GameFront814())floating.Hide();
+ if(Idle80()&&reader==null&&!desktop&&!alerts&&(!overlay&&!recording||pid==0))return;
  bool active=(overlay||recording)&&pid!=0;
  if(lastPid!=pid){lastPid=pid;liveFailed=false;liveText="Ожидание кадров";}
  if(reader!=null){
@@ -53,24 +60,41 @@ partial class GamePanel {
  if(active&&!liveFailed&&reader==null){int id=livePid=pid;PrepareLive();reader=Task.Run(()=>Live6(id));}
  bool hot=alerts&&sensors.Take(2).Any(t=>{double d;return double.TryParse(t.Split(' ')[0],out d)&&d>=threshold;});
  if(hot&&e.automatic&&DateTime.UtcNow>=alarm){alarm=DateTime.UtcNow.AddMinutes(2);e.tray.ShowBalloonTip(5000,"FrameShift • Температура","CPU "+sensors[1]+"   GPU "+sensors[0],System.Windows.Forms.ToolTipIcon.Warning);}
- Trace62();if((!active||!overlay)&&!hot&&!desktop){if(floating!=null)floating.Hide();return;}
+ Trace62();if(!GameFront814()&&!hot&&!desktop){if(floating!=null)floating.Hide();return;}
  if(floating==null){
  floating=new Window{WindowStyle=WindowStyle.None,AllowsTransparency=true,Background=Brushes.Transparent,ShowActivated=false,ShowInTaskbar=false,Topmost=true,Focusable=false,IsHitTestVisible=false,ResizeMode=ResizeMode.NoResize,Width=322,Height=159};
- var p=new StackPanel();floating.Content=new Border{Child=p,Background=B("#101622"),CornerRadius=new CornerRadius(14),Padding=new Thickness(15,10,15,8)};
- floatText=T(p,"",14,mint,true,6);mini=new Polyline{Stroke=B("#8BF1DD"),StrokeThickness=1.5};var c=new Canvas{Height=36,ClipToBounds=true};c.Children.Add(mini);p.Children.Add(c);
+ floating.Content=Panel813(out floatText,out mini);
+ floating.SnapsToDevicePixels=true;
  floating.SourceInitialized+=delegate{var h=new System.Windows.Interop.WindowInteropHelper(floating).Handle;SetWindowLong(h,-20,GetWindowLong(h,-20)|0x080000A0);};}
- var area=SystemParameters.WorkArea;floating.Left=anchor%2==0?area.Left+16:area.Right-338;floating.Top=anchor<2?area.Top+(anchor==0&&hud!=null&&hud.IsVisible?170:16):area.Bottom-175;floating.Opacity=opacity/100.0;
+ floating.Width=350*size81/100.0;((Border)floating.Content).LayoutTransform=new ScaleTransform(size81/100.0,size81/100.0);floating.SizeToContent=SizeToContent.Height;floating.Opacity=opacity/100.0;
  var a=new double[4096];int n=active&&livePid==pid?ReadLive(a,a.Length):0;
  if(n>=10){var z=a.Take(n).OrderByDescending(t=>t).ToArray();liveText=string.Format("{0:F0} FPS     1% Low  {1:F0}     {2:F1} мс",1000/z.Average(),1000/z.Take((n+99)/100).Average(),z.Average());}else liveText=liveFailed?"DXGI недоступен":"Ожидание кадров DXGI";
- floatText.Foreground=B(hot?"#FFB461":mint);floatText.Text=DisplayText62(active,hot);mini.Visibility=showFrame?Visibility.Visible:Visibility.Collapsed;
- var pts=new PointCollection();for(int i=0;i<Math.Min(n,250);i++)pts.Add(new Point(286-i*1.14,35-Math.Min(34,a[i]*.85)));mini.Points=pts;
- if(!floating.IsVisible)floating.Show();
+ Paint813(floatText,mini,desktop&&!active&&!hot?L("Пример  ·  ","Preview  ·  ")+DisplayText62(true,false,true):DisplayText62(active,hot),hot);
+ var pts=new PointCollection();for(int i=0;i<Math.Min(n,250);i++)pts.Add(new Point(286-i*1.14,35-Math.Min(34,a[i]*.85)));if(desktop&&!active&&!hot)Demo813(pts);mini.Points=pts;
+ if(!floating.IsVisible)floating.Show();floating.UpdateLayout();Place81(floating,anchor);
  }
- void Overlay6(){EditOverlay62();
- var p=Box(body);T(p,L("Показатели поверх игры","In-game overlay"),20,white,true,6);
- T(p,L("Для поддерживаемых игр в оконном режиме без рамки. FPS и 1% Low рассчитываются за последние 2,5 с по кадрам DXGI. Панель появляется на основном экране.","For supported games in borderless windowed mode. FPS and 1% Low use recent DXGI frames (up to 2.5 seconds). The overlay appears on the primary display."),14,muted,false,12);
- var r=Row(p);Btn(r,overlay?L("Выключить оверлей","Disable overlay"):L("Включить оверлей","Enable overlay"),()=>{overlay=!overlay;liveFailed=false;Store6();},true);Btn(r,L("Настроить замер FPS","Set up FPS test"),()=>Go(5));
- var status6=T(p,"",15,mint,true);status6.Margin=new Thickness(0,12,0,0);updates.Add(()=>status6.Text=pid==0?L("Сейчас игра не запущена","No game running"):overlay?liveText:L("Оверлей выключен","Overlay off"));
+ Border Panel813(out TextBlock label,out Polyline graph){
+ var stack=new StackPanel();var box=new Border{Child=stack,Background=B("#101622"),CornerRadius=new CornerRadius(14),Padding=new Thickness(15,10,15,8)};
+ label=T(stack,"",14,mint,true,6);graph=new Polyline{StrokeThickness=1.5};var canvas=new Canvas{Height=36,ClipToBounds=true};canvas.Children.Add(graph);stack.Children.Add(canvas);return box;}
+ void Paint813(TextBlock label,Polyline graph,string text,bool hot){
+ label.Foreground=graph.Stroke=new SolidColorBrush((Color)ColorConverter.ConvertFromString(hot?"#FFB461":colors81[color81]));
+ label.Text=small81&&!hot?string.Join("   ",text.Split(new[]{'\n'},StringSplitOptions.RemoveEmptyEntries).Select(line=>line.Trim().Split(new[]{"  "},StringSplitOptions.RemoveEmptyEntries)).Select(parts=>parts.Length>1&&(parts[0]=="CPU"||parts[0]=="GPU"||parts[0]=="RAM")?parts[0]+" "+parts[1]:parts.FirstOrDefault())):text;
+ label.TextWrapping=TextWrapping.Wrap;((Canvas)graph.Parent).Visibility=showFrame&&!small81?Visibility.Visible:Visibility.Collapsed;}
+ void Preview813(Panel p){
+ TextBlock label;Polyline graph;var panel=Panel813(out label,out graph);panel.Width=350;panel.LayoutTransform=new ScaleTransform(size81/100.0,size81/100.0);panel.Opacity=opacity/100.0;
+ panel.HorizontalAlignment=anchor%2==0?HorizontalAlignment.Left:HorizontalAlignment.Right;panel.VerticalAlignment=anchor<2?VerticalAlignment.Top:VerticalAlignment.Bottom;
+ var scene=new Border{Background=new LinearGradientBrush(Color.FromRgb(43,54,78),Color.FromRgb(74,58,98),30),Child=panel,Padding=new Thickness(12),CornerRadius=new CornerRadius(12),MinHeight=206,Margin=new Thickness(0,12,0,14)};p.Children.Add(scene);
+ Paint813(label,graph,DisplayText62(true,false,true),false);
+ Demo813(graph.Points);}
+ void Demo813(PointCollection points){for(int j=0;j<250;j++)points.Add(new Point(286-j*1.14,27-2*Math.Sin(j*.4)-(j%61==0?16:j%17==0?6:0)));}
+ void Overlay6(){
+ var p=Box(body,18);var r=Row(p);Btn(r,overlay?L("Выключить оверлей","Disable overlay"):L("Включить оверлей","Enable overlay"),()=>Action81(0),true);
+ Btn(r,desktop?L("Скрыть с рабочего стола","Hide desktop panel"):L("Проверить на экране","Test on desktop"),()=>{desktop=!desktop;LiveTick();Go(4);});
+ Btn(r,Title61(31),()=>Go(31));
+ T(p,L("Автоматический оверлей  ·  пример данных","Automatic overlay  ·  sample values"),15,muted,true).Margin=new Thickness(0,14,0,0);Preview813(p);EditOverlay62(p);
+ T(p,L("Оверлей появляется, когда игра активна, и скрывается при Alt+Tab. Для полного экрана выберите «Без рамки».","Shown while the game is active. Alt+Tab hides it. Use borderless fullscreen."),14,muted).Margin=new Thickness(0,12,0,0);
+ Style81();
+ // Placement and transparency
  p=Box(body);T(p,L("Угол экрана","Position"),17,white,true,10);r=Row(p);
  foreach(int i in new[]{0,1,2,3})Btn(r,new[]{L("Слева вверху","Top left"),L("Справа вверху","Top right"),L("Слева внизу","Bottom left"),L("Справа внизу","Bottom right")}[i],()=>{anchor=i;Store6();},i==anchor);
  r=Row(p);r.Margin=new Thickness(0,14,0,0);T(r,L("Непрозрачность    ","Opacity    "),15,muted).VerticalAlignment=VerticalAlignment.Center;
@@ -78,10 +102,10 @@ partial class GamePanel {
  p=Box(body);T(p,L("Предупреждение о нагреве CPU или GPU","CPU or GPU temperature alerts"),18,white,true,6);T(p,L("При достижении выбранного порога появится уведомление на экране, даже вне игры. Работает только с доступными датчиками.","Shows an alert when a supported sensor reaches the threshold, even outside games."),14,muted,false,12);r=Row(p);
  Btn(r,alerts?L("Отключить","Disable"):L("Включить","Enable"),()=>{alerts=!alerts;Store6();},alerts);
  foreach(int i in new[]{80,85,90,95,100})Btn(r,i+" °C",()=>{threshold=i;Store6();},threshold==i);
- Meters(true);}
+ }
  void Look6(){
  var p=Box(body);T(p,L("Вид главной страницы","Dashboard layout"),18,white,true,10);var r=Row(p);
- Btn(r,reverse?L("Сначала нагрузка","Show usage first"):L("Сначала температуры","Temperatures first"),()=>{reverse=!reverse;Store6();});Btn(r,L("Фоновое изображение","Wallpaper"),()=>{var d=new OpenFileDialog{Filter="Изображение|*.jpg;*.png;*.jpeg"};if(d.ShowDialog(this)==true){wallpaper=d.FileName;Store6();}});Btn(r,L("Убрать фон","Clear wallpaper"),()=>{wallpaper="";Store6();});
+ Btn(r,reverse?L("Сначала нагрузка","Show usage first"):L("Сначала температуры","Temperatures first"),()=>{reverse=!reverse;Store6();});if(!black81)Btn(r,L("Фоновое изображение","Wallpaper"),()=>{var d=new OpenFileDialog{Filter="Изображение|*.jpg;*.png;*.jpeg"};if(d.ShowDialog(this)==true){wallpaper=d.FileName;Store6();}});if(!black81&&File.Exists(wallpaper))Btn(r,L("Убрать фон","Clear wallpaper"),()=>{wallpaper="";Store6();});
  r=Row(p);r.Margin=new Thickness(0,12,0,0);Btn(r,L("Свой цвет кнопок","Custom color"),()=>{using(var dialog=new System.Windows.Forms.ColorDialog()){dialog.FullOpen=true;if(dialog.ShowDialog()==System.Windows.Forms.DialogResult.OK){var c=dialog.Color;custom=string.Format("#{0:X2}{1:X2}{2:X2}",c.R,c.G,c.B);Store6();}}});Btn(r,L("Настроить оверлей","Set up overlay"),()=>Go(4));}
  
  void Chart6(Panel p,double[] series,string units,string color){
@@ -94,6 +118,7 @@ partial class GamePanel {
  var p=Box(body);T(p,L("Время кадра","Frame time"),20,white,true,6);
  if(latest.Length<30){T(p,L("График появится после успешного замера в этом запуске FrameShift. Для сравнения профилей ниже используется сохранённая история.","The graph appears after a successful test in this app session. Profile comparisons use saved history."),14,muted,false,12);Btn(p,L("Перейти к замеру","Start an FPS test"),()=>Go(5),true);}
  else{
+ if(sparse813)T(p,L("График и показатели ниже рассчитаны по выборке. Итог за всю запись сохранён в истории.","Graph and values below are sampled. Full-session totals are in history."),14,muted);
  var sorted=latest.OrderBy(z=>z).ToArray();double median=sorted[sorted.Length/2],tail=sorted[(int)(.99*sorted.Length)];
  int slow=latest.Count(z=>z>50);T(p,string.Format("{0}    ·    медиана {1:F2} мс    ·    P99 {2:F2} мс    ·    дольше 50 мс — {3}",lastGame,median,tail,slow),15,mint,true);
  int step=(latest.Length+599)/600;var peaks=new double[(latest.Length+step-1)/step];for(int i=0;i<latest.Length;i++)peaks[i/step]=Math.Max(peaks[i/step],latest[i]);
@@ -160,7 +185,7 @@ partial class GamePanel {
  foreach(var hive in new[]{Registry.CurrentUser,Registry.LocalMachine}){
  using(var key=hive.OpenSubKey(RunKey)){if(key==null)continue;var x=Box(body);T(x,hive==Registry.CurrentUser?"Для меня":"Для всех пользователей",17,white,true,10);
  foreach(var name in key.GetValueNames().OrderBy(z=>z))T(x,name,14,muted,false,5);}}}
- string[] files6={"profiles.txt",rulesFile80,"notify80.ini","palette.txt","protection72.ini","keep-modes.txt","resources.txt","trim-on-launch.txt","windows-options.txt","last-game.txt","style5.txt","display6.ini","fps52.txt","fps53.txt","overlay62.txt","power62.txt","trace62.ini","preferences61.txt","compact62.ini","order62.txt","light62.ini"};
+ string[] files6={"profiles.txt","controls81.ini",rulesFile80,"notify80.ini","palette.txt","protection72.ini","keep-modes.txt","resources.txt","trim-on-launch.txt","windows-options.txt","last-game.txt","style5.txt","display6.ini","fps52.txt","fps53.txt","overlay62.txt","power62.txt","trace62.ini","preferences61.txt","compact62.ini","order62.txt","light62.ini"};
  string dir6{get{return e.Data("backups6");}}
  string Snapshot(){
  string path=P.Combine(dir6,DateTime.Now.ToString("yyyy-MM-dd HH-mm-ss-fff")+" "+Guid.NewGuid().ToString("N").Substring(0,5));Directory.CreateDirectory(path);

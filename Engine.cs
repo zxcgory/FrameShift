@@ -31,7 +31,8 @@ partial class GamePanel:Form { Shell ui;
 
  [DllImport("GameMetrics.dll")] static extern int Stats([Out]double[] ram);
  [DllImport("GameMetrics.dll")] static extern int Gpu(out int temp);
- [DllImport("GameMetrics.dll")] static extern int Measure53(int pid,[Out] double[] gaps,out int used,int seconds);
+ [DllImport("GameMetrics.dll")] static extern int Measure812(int pid,[Out] double[] gaps,out int used,int seconds,int cap);
+ [DllImport("GameMetrics.dll")] static extern int Manual813(int pid,[Out] double[] gaps,out int used,int cap,[Out] double[] stats);
  [DllImport("powrprof.dll")]static extern uint PowerGetActiveScheme(IntPtr root,out IntPtr ptr);
  [DllImport("powrprof.dll")]static extern uint PowerSetActiveScheme(IntPtr root,ref Guid id);
  [DllImport("kernel32.dll")]static extern IntPtr LocalFree(IntPtr p);
@@ -146,17 +147,18 @@ partial class GamePanel:Form { Shell ui;
  bool Playing(){return pending>=0||names.Any(n=>Exists(n));}
  bool OtherManager(){return Exists("RazerCortex")||Exists("RazerCortex.Shell");}
  bool conflict;DateTime detect;Label alert;
- string[] svcNames={"WSearch","MapsBroker","WMPNetworkSvc","YandexBrowserService"};
- string[] svcText={"Поиск файлов может замедлиться","Доступ к скачанным картам","Общий доступ к медиатеке Windows","Обновление Яндекс Браузера"};
+ string[] svcNames={"WSearch","MapsBroker","WMPNetworkSvc","YandexBrowserService","Spooler"};
+ string[] svcText={"Поиск файлов может замедлиться","Доступ к скачанным картам","Общий доступ к медиатеке Windows","Обновление Яндекс Браузера","Печать, включая PDF"};
  HashSet<string> opted=new HashSet<string>(),stopped=new HashSet<string>(),tried=new HashSet<string>();
  bool stayAwake,holding;
  [DllImport("kernel32.dll")]static extern uint SetThreadExecutionState(uint flags);
  void LoadTools(){
- var a=Read("windows-options.txt");opted.UnionWith(a.Intersect(svcNames));stayAwake=a.Contains("awake");
+ var a=Read("windows-options.txt");chosen819=Choices819(a);load817=!a.Contains("always-stop");auto818=a.Contains("auto-search");opted.UnionWith(a.Intersect(svcNames));stayAwake=a.Contains("awake");
  stopped.UnionWith(Read("resume.txt").Intersect(svcNames));RestoreServices();
  }
- void StoreResume(){File.WriteAllLines(Data("resume.txt"),stopped);}
- void RestoreServices(){
+ DateTime retry819;
+ void StoreResume(){var file=Data("resume.txt");var tmp=file+"."+Guid.NewGuid().ToString("N");try{File.WriteAllLines(tmp,stopped);if(File.Exists(file))File.Replace(tmp,file,null);else File.Move(tmp,file);}finally{if(File.Exists(tmp))File.Delete(tmp);}}
+ void RestoreServices(){retry819=DateTime.UtcNow.AddSeconds(45);
  foreach(string n in stopped.ToArray())try{
  using(var s=new ServiceController(n)){
  if(s.Status==ServiceControllerStatus.StopPending)s.WaitForStatus(ServiceControllerStatus.Stopped,TimeSpan.FromSeconds(4));
@@ -165,37 +167,150 @@ partial class GamePanel:Form { Shell ui;
  stopped.Remove(n);StoreResume();Log(n+"  •  служба снова запущена");}
  }catch(Exception e){Log(n+"  •  возврат не завершён: "+e.Message);}
  }
- bool wasMax;
+ bool wasMax,load817=true;
+ bool auto818;
+ int generation818;
+ Label live818;
+ string state818="Ожидание максимального профиля";
+ Dictionary<string,int> high818=new Dictionary<string,int>();
+ static bool Sustained818(Dictionary<string,int> prior,string name,Load817 value){
+ int last;
+ if(value==null||!value.Busy){prior.Remove(name);return false;}
+ bool repeat=prior.TryGetValue(name,out last)&&last==value.id;
+ prior[name]=value.id;return repeat;}
+ static readonly string[] candidates819={"WSearch","MapsBroker","WMPNetworkSvc","Spooler"};
+ string[] chosen819={"WSearch"};
+ static string[] Choices819(string[] config){
+ return config.Contains("rules819")?candidates819.Where(k=>config.Contains("watch:"+k)).ToArray():new[]{"WSearch"};}
+ static bool Empty819(string scope,string sql){
+ using(var query=new System.Management.ManagementObjectSearcher(scope,sql))
+ using(var rows=query.Get())return rows.Count==0;}
+ static bool Allowed819(string name,int pid){
+ if(pid<=0||!candidates819.Contains(name))return false;
+ try{
+ int actual;if(!Hosts817(new[]{name}).TryGetValue(name,out actual)||actual!=pid)return false;
+ string sys=Environment.SystemDirectory;
+ string file=name=="MapsBroker"?"svchost.exe":name=="Spooler"?"spoolsv.exe":"SearchIndexer.exe";
+ string expected=name=="WMPNetworkSvc"?Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),"Windows Media Player","wmpnetwk.exe"):Path.Combine(sys,file);
+ using(var p=Process.GetProcessById(pid)){
+ if(!string.Equals(p.MainModule.FileName,expected,StringComparison.OrdinalIgnoreCase))return false;}
+ if(name=="MapsBroker"){
+ var dll=Registry.GetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\MapsBroker\Parameters","ServiceDll",null) as string;
+ return string.Equals(dll,Path.Combine(sys,"moshost.dll"),StringComparison.OrdinalIgnoreCase)&&!Exists("Maps")&&!Exists("WindowsMaps");}
+ if(name=="WMPNetworkSvc")return !Exists("wmplayer")&&!Exists("Microsoft.Media.Player")&&
+ Empty819(@"root\StandardCimv2","SELECT OwningProcess FROM MSFT_NetTCPConnection WHERE OwningProcess="+pid+" AND State<>2");
+ if(name=="Spooler")return !Exists("PrintDialog")&&!Exists("PrintIsolationHost")&&!Exists("splwow64")&&
+ Empty819(@"root\cimv2","SELECT Name FROM Win32_Printer WHERE Shared=True OR Network=True")&&
+ Empty819(@"root\cimv2","SELECT Name FROM Win32_PrintJob");
+ return name=="WSearch";
+ }catch{return false;}}
+ static bool Index818(string name,int pid){
+ if(name!="WSearch"||pid<=0)return false;
+ try{using(var p=Process.GetProcessById(pid)){
+ return string.Equals(p.MainModule.FileName,Path.Combine(Environment.SystemDirectory,"SearchIndexer.exe"),StringComparison.OrdinalIgnoreCase);
+ }}catch{return false;}}
+ void Status818(string text){state818=text;if(live818!=null&&!live818.IsDisposed)live818.Text=text;}
+ async void Watch818(string[] names,int generation){
+ try{
+ while(generation==generation818&&!IsDisposed){
+ var readings=await System.Threading.Tasks.Task.Run(()=>Check817(names));
+ if(generation!=generation818||IsDisposed||!wasMax||conflict)return;
+ if(!games.Any(g=>g!=null&&!g.HasExited)||OtherManager()){high818.Clear();continue;}
+ var messages=new List<string>();
+ foreach(string name in names){
+ if(stopped.Contains(name)){messages.Add(name+" · приостановлена");continue;}
+ Load817 reading;readings.TryGetValue(name,out reading);
+ bool sustained=Sustained818(high818,name,reading);
+ if(reading==null){messages.Add(name+" · нет отдельного процесса или данных");continue;}
+ messages.Add(name+string.Format("  {0:0.00}% CPU · {1:0.00} МБ/с",reading.cpu,reading.io)+(reading.Busy?" ↑":""));
+ if(!sustained||tried.Contains(name))continue;
+ if(auto818||name=="Spooler"){
+ bool allowed=await System.Threading.Tasks.Task.Run(()=>Allowed819(name,-reading.id));
+ if(generation!=generation818||IsDisposed||!wasMax||conflict||!games.Any(g=>g!=null&&!g.HasExited))return;
+ if(!allowed){high818.Remove(name);messages.Add("Пропуск · занято или нет данных");continue;}}
+ if(!auto818&&!opted.Contains(name))continue;
+ Pause818(name);if(!stopped.Contains(name)&&tried.Contains(name))messages.Add("Пропуск · проверьте права и журнал");
+ }
+ Status818(string.Join("    ",messages));
+ }
+ }catch(Exception ex){if(generation==generation818&&!IsDisposed){Status818("Проверка служб прервана");Log("Службы · "+ex.Message);}}}
+ void Pause818(string n){
+ if(stopped.Contains(n)||tried.Contains(n))return;
+ try{using(var s=new ServiceController(n)){
+ if(s.Status!=ServiceControllerStatus.Running||!s.CanStop||s.DependentServices.Any(d=>d.Status!=ServiceControllerStatus.Stopped)||(n=="YandexBrowserService"&&Exists("browser")))return;
+ tried.Add(n);stopped.Add(n);
+ try{StoreResume();StopOne(s);}catch{stopped.Remove(n);StoreResume();throw;}
+ Log(n+"  •  запрошена остановка до выхода из игры");
+ }}catch(Exception ex){Log(n+"  •  "+ex.Message);}}
+ class Load817{public int id;public double cpu,io;public bool Busy{get{return cpu>=1||io>=5;}}}
+ static Dictionary<string,int> Hosts817(string[] names){
+ var map=new Dictionary<string,int>();var seen=new HashSet<int>();
+ using(var q=new System.Management.ManagementObjectSearcher("SELECT Name,ProcessId FROM Win32_Service WHERE State='Running'"))
+ using(var rows=q.Get())foreach(System.Management.ManagementObject row in rows){
+ int id=Convert.ToInt32(row["ProcessId"]);string name=(string)row["Name"];
+ if(id<=0)continue;
+ if(!seen.Add(id)){foreach(var key in map.Keys.Where(k=>map[k]==id).ToArray())map.Remove(key);continue;}
+ if(names.Contains(name))map[name]=id;}
+ return map;}
+ [StructLayout(LayoutKind.Sequential)]struct Bytes817{public ulong reads,writes,other,input,output,extra;}
+ [DllImport("kernel32.dll",EntryPoint="GetProcessIoCounters")]static extern bool Io817(IntPtr h,out Bytes817 counters);
+ [DllImport("kernel32.dll",EntryPoint="OpenProcess")]static extern Microsoft.Win32.SafeHandles.SafeProcessHandle Query817(int access,bool inherit,int id);
+ static Dictionary<string,Load817> Check817(string[] names){
+ var result=new Dictionary<string,Load817>();
+ try{
+ var hosts=Hosts817(names);var watch=Stopwatch.StartNew();
+ for(int step=0;step<2;step++){
+ if(step==1){Thread.Sleep(6000);hosts=Hosts817(names);}
+ foreach(var item in hosts)try{using(var proc=Process.GetProcessById(item.Value)){
+ Bytes817 counts;using(var h=Query817(0x1000,false,item.Value))if(h.IsInvalid||!Io817(h.DangerousGetHandle(),out counts))continue;
+ double cpu=proc.TotalProcessorTime.TotalSeconds,io=(counts.input+counts.output)/1048576.0;
+ if(step==0)result[item.Key]=new Load817{id=item.Value,cpu=cpu,io=io};
+ else{Load817 start;if(!result.TryGetValue(item.Key,out start)||start.id!=item.Value)continue;
+ double dt=watch.Elapsed.TotalSeconds;
+ start.cpu=100*(cpu-start.cpu)/dt/Environment.ProcessorCount;start.io=(io-start.io)/dt;start.id=-item.Value;}
+ }}catch{}
+ }
+ return result.Where(x=>x.Value.id<0).ToDictionary(x=>x.Key,x=>x.Value);
+ }catch{return new Dictionary<string,Load817>();}}
+
  void ApplyWindows(bool enabled,bool maximum){
  if(DateTime.Now>=detect){detect=DateTime.Now.AddSeconds(6);conflict=OtherManager();}
  bool hold=stayAwake&&enabled&&SystemInformation.PowerStatus.PowerLineStatus==PowerLineStatus.Online;
  if(holding!=hold&&SetThreadExecutionState(hold?0x80000001u:0x80000000u)!=0)holding=hold;
  bool act=maximum&&!conflict;
- if(!act&&wasMax){RestoreServices();tried.Clear();}
- wasMax=act;
- if(act)foreach(var n in opted){
- if(!tried.Add(n)||stopped.Contains(n))continue;
- try{using(var s=new ServiceController(n)){
- if(s.Status!=ServiceControllerStatus.Running||!s.CanStop||s.DependentServices.Any(d=>d.Status!=ServiceControllerStatus.Stopped)||(n=="YandexBrowserService"&&Exists("browser"))){Log(n+"  •  пропущена");continue;}
- stopped.Add(n);StoreResume();StopOne(s);s.WaitForStatus(ServiceControllerStatus.Stopped,TimeSpan.FromSeconds(4));Log(n+"  •  остановлена до выхода из игры");
- }}catch(Exception ex){Log(n+"  •  "+ex.Message);}
+ if(!act&&wasMax){generation818++;high818.Clear();RestoreServices();tried.Clear();Status818("Ожидание максимального профиля");}
+ if(!act&&stopped.Count>0&&DateTime.UtcNow>=retry819)RestoreServices();
+ bool first818=act&&!wasMax;wasMax=act;
+ if(first818){
+ var names818=auto818?chosen819:opted.ToArray();
+ if(names818.Length>0&&(auto818||load817)){Status818("Идёт проверка нагрузки…");Watch818(names818,++generation818);}
+ else foreach(var n in names818)if(n!="Spooler")Pause818(n);
  }
  alert.Text=stopped.Count>0&&!act?"Проверь восстановление служб в разделе «Система»":conflict?"смена плана и остановка служб заблокированы":holding?"Сон Windows отложен на время игры":"Игровые профили";
  alert.ForeColor=conflict||stopped.Count>0&&!act?Color.FromArgb(255,199,112):muted;
  }
  void EndTools(){
+ generation818++;wasMax=false;
  if(holding)SetThreadExecutionState(0x80000000u);
  RestoreServices();if(stopped.Count>0)MessageBox.Show("Не удалось восстановить: "+string.Join(", ",stopped)+". Повтор при следующем запуске панели.");
  }
+ static string Graph815(double[] a,int n,double[] stats){
+ int size=Math.Min(n,120);var peaks=new int[size];bool sparse=stats[5]>1;long slow=0;
+ for(int i=0;i<n;i++){int j=(int)((long)i*size/n);peaks[j]=Math.Max(peaks[j],(int)Math.Min(int.MaxValue,Math.Round(a[i]*10)));if(a[i]>50)slow++;}
+ return "@815 "+(sparse?(long)stats[2]:slow)+" "+(sparse?"1":"0")+" "+string.Join(" ",peaks);}
  void Sample(int seconds=30){
  int ix=Array.FindIndex(games,g=>g!=null&&!g.HasExited);if(ix<0||measuring)return;
- int testing=phase;int id=games[ix].Id;string profile=titles[ix]+"  •  "+seconds+" с  •  "+choices[ix].Text+"  •  "+levels[ix].Text+(tune.Checked?"  •  фон ↓":"")+(split.Checked?"  •  L3":"");
+ cancelled81=false;ResetBench();int testing=phase;int id=games[ix].Id;string profile=titles[ix]+"  •  "+seconds+" с  •  "+choices[ix].Text+"  •  "+levels[ix].Text+(tune.Checked?"  •  фон ↓":"")+(split.Checked?"  •  L3":"");
  measuring=true;measure.Enabled=false;measure.Text="Запись FPS…";
  new Thread(new ThreadStart(delegate{
- int n=0,f=-1;var a=new double[1200000];try{f=Measure53(id,a,out n,seconds);}catch{}
- string result=f<0?"Счётчик недоступен":n<30?"Мало кадров DXGI для оценки":Summary(a,n);
- if(testing==0&&!preview&&n>=30)try{File.AppendAllText(Data("benchmarks.log"),DateTime.Now.ToString("dd.MM.yyyy HH:mm:ss")+"   "+profile+"\r\n"+result+"\r\n\r\n");}catch{result+="  •  запись не удалась";}
- try{BeginInvoke((Action)delegate{measuring=false;if(ui!=null)ui.Report(id,result,a,n);measure.Text="Замер FPS";feedback.Text=result;if(pageId==6&&layers.Count==0)Route(6);});}catch{}
+ var stats=new double[6];var elapsed813=System.Diagnostics.Stopwatch.StartNew();
+  int n=0,f=-1;var a=new double[Math.Max(1200000,seconds*1200)];try{f=seconds==0?Manual813(id,a,out n,a.Length,stats):Measure812(id,a,out n,seconds,a.Length);}catch{}
+ if(seconds==0)profile=profile.Replace("•  0 с  •","•  "+(int)elapsed813.Elapsed.TotalSeconds+" с  •");
+ if(cancelled81)n=0;
+ string result=cancelled81?"Отменено":f==-812?"Буфер заполнен. Сократите замер.":f<0?"Счётчик недоступен":n<30?"Мало кадров DXGI для оценки":Summary(a,n);
+ if(seconds==0&&f>=0&&n>=30){if(stats[5]>1)result=string.Format("FPS {0:F1}   /   1% Low {1:F1}   /   кадр {2:F2} мс   /   P99 {3:F2} мс",1000*stats[0]/stats[1],1000/stats[4],stats[1]/stats[0],stats[3]);}
+ if(testing==0&&!preview&&n>=30)try{File.AppendAllText(Data("benchmarks.log"),DateTime.Now.ToString("dd.MM.yyyy HH:mm:ss")+"   "+profile+"\r\n"+result+"\r\n"+Graph815(a,n,stats)+"\r\n\r\n");}catch{result+="  •  запись не удалась";}
+ try{BeginInvoke((Action)delegate{measuring=false;if(ui!=null&&!cancelled81)ui.Report(id,result,a,n,stats);measure.Text="Замер FPS";feedback.Text=result;if(pageId==6&&layers.Count==0)Route(6);});}catch{}
  })).Start();
  }
  static string Summary(double[] a,int n){
@@ -433,7 +548,7 @@ partial class GamePanel:Form { Shell ui;
  string WorkerPath(){
  string path=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"MemoryWorker.exe");
  using(var file=File.OpenRead(path))using(var sha=System.Security.Cryptography.SHA256.Create()){
- if(BitConverter.ToString(sha.ComputeHash(file)).Replace("-","")!="A1C5F17FC26A1411C410EF55EFB4085639B0F944344C8C5346B7B3499EF0CE42")throw new InvalidDataException("Проверка MemoryWorker.exe не пройдена. Распакуйте архив заново.");
+ if(BitConverter.ToString(sha.ComputeHash(file)).Replace("-","")!="59917404F3533C09FA3B82A33418BF032EDBD981CAC8D537102360ACF03DDCB8")throw new InvalidDataException("Проверка MemoryWorker.exe не пройдена. Распакуйте архив заново.");
  }
  return path;
  }
@@ -607,7 +722,7 @@ partial class GamePanel:Form { Shell ui;
  void History(Control c,bool fps){
  Caption(c,fps?"Замер по вызовам DXGI. 1% Low рассчитан по среднему времени 1% самых медленных кадров. Сравнивай одинаковые сцены.":"Журнал действий панели на этом ПК.",0,65);
  var box=new TextBox{ReadOnly=true,Multiline=true,ScrollBars=ScrollBars.Vertical,BackColor=Color.FromArgb(38,45,62),ForeColor=mint,BorderStyle=BorderStyle.None,Left=24,Top=75,Width=900,Height=410};c.Controls.Add(box);
- Action refresh=delegate{var rows=Read(fps?"benchmarks.log":"events.log").Select(CleanText).ToArray();box.Text=rows.Length==0?(fps?"В игре нажми «Замер FPS» в основном окне.":"Пока нет записей."):string.Join(Environment.NewLine,rows.Skip(Math.Max(0,rows.Length-300)));box.SelectionStart=box.TextLength;box.ScrollToCaret();};refresh();Btn(c,"Обновить",24,505,160,refresh);
+ Action refresh=delegate{var rows=Read(fps?"benchmarks.log":"events.log").Where(z=>!z.StartsWith("@815 ")).Select(CleanText).ToArray();box.Text=rows.Length==0?(fps?"В игре нажми «Замер FPS» в основном окне.":"Пока нет записей."):string.Join(Environment.NewLine,rows.Skip(Math.Max(0,rows.Length-300)));box.SelectionStart=box.TextLength;box.ScrollToCaret();};refresh();Btn(c,"Обновить",24,505,160,refresh);
  }
  void ProcessPage(Control c){
  Caption(c,"Память процессов текущего сеанса, сгруппированных по имени. Выбор приложений для каждой игры — «Профиль игры» → «Максимальный» → «Какие окна оставить?».",0,52);
@@ -623,19 +738,36 @@ partial class GamePanel:Form { Shell ui;
  [DllImport("advapi32.dll",SetLastError=true)]static extern bool ControlService(IntPtr h,int control,[Out]byte[] status);
  static void StopOne(ServiceController svc){using(var handle=svc.ServiceHandle){if(!ControlService(handle.DangerousGetHandle(),1,new byte[28]))throw new System.ComponentModel.Win32Exception();}}
  void ServicesPage(Control c){
- Caption(c,"Отмеченные службы останавливаются только в максимальном режиме. Тип запуска сохраняется. Работающие зависимости блокируют остановку. При выходе возвращаются только службы, остановленные панелью.",0,65);
+ var automatic818=new CheckBox{Left=24,Top=0,Width=900,Height=32,Text="Автоподбор для максимального профиля · разрешённые службы",Checked=auto818};c.Controls.Add(automatic818);
+ Caption(c,"Ручной список сохраняется отдельно. После игры службы восстанавливаются. Тип запуска не меняется.",34,40);
  var grid=Grid(c,77,180,true,"Служба|218","Состояние|150","Назначение|502");
- for(int i=0;i<svcNames.Length;i++){
+ for(int i=0;i<svcNames.Length;i++){if(svcNames[i]=="Spooler")continue;
  var n=svcNames[i];string status="Нет доступа";try{using(var s=new ServiceController(n))status=s.Status==ServiceControllerStatus.Running?"Работает":s.Status==ServiceControllerStatus.Stopped?"Остановлена":s.Status.ToString();}catch{}
  grid.Items.Add(new ListViewItem(new[]{n,status,svcText[i]}){Checked=opted.Contains(n)});
  }
  var awake=new CheckBox{Left=24,Top=269,Width=890,Height=34,Text="Не давать Windows уснуть во время игры при питании от сети",Checked=stayAwake};c.Controls.Add(awake);
- Caption(c,"Панель не меняет сеть, автозагрузку, защиту, файл подкачки и тип запуска служб. По умолчанию ничего не выбрано. Для остановки служб Windows могут потребоваться права администратора.",310,62);
- var statusText=Caption(c,OtherManager()?"Управление службами и смена схемы питания приостановлены.":"Режимы действуют при открытой панели. Настройки применяются к следующей игре.",375,72);statusText.ForeColor=mint;
- Btn(c,"Сохранить",24,497,155,delegate{
+ var auto817=new CheckBox{Left=24,Top=307,Width=900,Height=32,Checked=load817,Text="Следить всю игру · два замера подряд по 6 с от 1% CPU или 5 МБ/с ввода-вывода"};c.Controls.Add(auto817);
+ bool manualLoad818=load817;
+ var boxes819=new List<CheckBox>();
+ var descriptions819=new[]{"Поиск Windows   •   поиск файлов может замедлиться","Офлайн-карты   •   доступ к скачанным картам может прерваться","Медиатека Windows Media Player   •   общий доступ по сети может прерваться","Печать и PDF   •   только при пустой очереди, без общих и сетевых принтеров"};
+ for(int j=0;j<candidates819.Length;j++){var box=new CheckBox{Left=24,Top=78+43*j,Width=900,Height=40,Text=descriptions819[j],Checked=chosen819.Contains(candidates819[j]),Tag=candidates819[j]};boxes819.Add(box);c.Controls.Add(box);}
+ Action sync818=()=>{grid.Visible=auto817.Enabled=!automatic818.Checked;foreach(var box in boxes819)box.Visible=automatic818.Checked;auto817.Checked=automatic818.Checked||manualLoad818;};
+ automatic818.CheckedChanged+=delegate{if(automatic818.Checked)manualLoad818=auto817.Checked;sync818();};sync818();
+ Caption(c,"Печать доступна для паузы только в автоподборе. Для остановки нужны права на управление службой.",340,36);
+ live818=Caption(c,state818,376,54);live818.ForeColor=mint;
+ var statusText=Caption(c,OtherManager()?"Конфликт управления службами.":"Изменения вступят в силу со следующей игры.",430,64);
+ Button probe817=null;probe817=Btn(c,"Проверить нагрузку",390,497,220,async delegate{
+ probe817.Enabled=false;statusText.Text="Проверяю нагрузку за 6 секунд… Службы продолжат работу.";
+ var loads=await System.Threading.Tasks.Task.Run(()=>Check817(svcNames));
+ if(probe817.IsDisposed)return;probe817.Enabled=true;
+ statusText.Text=loads.Count==0?"Нет доступных отдельных процессов служб.":string.Join("    ",loads.Select(x=>x.Key+string.Format("  {0:0.00}% CPU · {1:0.00} МБ/с",x.Value.cpu,x.Value.io)+(x.Value.Busy?" ↑":"")));});
+  Btn(c,"Сохранить",24,497,155,delegate{
  if(Playing()){statusText.Text="Сохрани выбор после выхода из игры.";return;}
  var selected=grid.CheckedItems.Cast<ListViewItem>().Select(row=>row.Text).ToList();if(awake.Checked)selected.Add("awake");
- File.WriteAllLines(Data("windows-options.txt"),selected);opted=new HashSet<string>(selected.Intersect(svcNames));stayAwake=awake.Checked;statusText.Text="Сохранено. Выбрано служб: "+opted.Count+".";
+ var selection819=boxes819.Where(b=>b.Checked).Select(b=>(string)b.Tag).ToArray();
+ selected.Add("rules819");selected.AddRange(selection819.Select(k=>"watch:"+k));
+ if(automatic818.Checked)selected.Add("auto-search");bool check818=automatic818.Checked?manualLoad818:auto817.Checked;
+ if(!check818)selected.Add("always-stop");File.WriteAllLines(Data("windows-options.txt"),selected);chosen819=selection819;load817=check818;auto818=automatic818.Checked;opted=new HashSet<string>(selected.Intersect(svcNames));stayAwake=awake.Checked;statusText.Text=auto818?"Сохранено · автоматический подбор":"Ручной список сохранён: "+opted.Count;
  });
  Btn(c,"Вернуть службы",190,497,190,delegate{if(wasMax){statusText.Text="Сначала заверши максимальный режим.";return;}RestoreServices();statusText.Text=stopped.Count==0?"Нет служб, ожидающих восстановления.":"Проверь журнал. Не восстановлено: "+stopped.Count;});
  Btn(c,"Параметры Windows",690,497,234,()=>Open("ms-settings:gaming-gamemode",""));
@@ -985,6 +1117,7 @@ partial class GamePanel:Form { Shell ui;
  int initial;int.TryParse(Read("last-game.txt").FirstOrDefault(),out initial);
  autoTrim=Read("trim-on-launch.txt").FirstOrDefault()=="yes";
  using(var key=Registry.CurrentUser.OpenSubKey(RunKey))automatic=key!=null&&string.Equals(key.GetValue("GameModeLocal") as string,"\""+Application.ExecutablePath+"\" --tray",StringComparison.OrdinalIgnoreCase);
+ Icon=System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
  tray=new NotifyIcon{Icon=Icon,Text="FrameShift",Visible=automatic};
  var menu=new ContextMenuStrip();menu.Items.Add("Открыть FrameShift",null,delegate{BringBack();});menu.Items.Add("Выйти",null,delegate{quit=true;ui.Close();});tray.ContextMenuStrip=menu;tray.DoubleClick+=delegate{BringBack();};
  BuildHome(initial);
@@ -1081,32 +1214,6 @@ partial class GamePanel:Form { Shell ui;
  static int session=Process.GetCurrentProcess().SessionId;
  [STAThread]static void LegacyMain(){bool first;using(var m=new Mutex(true,@"Local\GameModeDesktop",out first)){wake=new EventWaitHandle(false,EventResetMode.AutoReset,@"Local\GameModeDesktopWake");if(!first){wake.Set();return;}Application.EnableVisualStyles();Application.Run(new GamePanel());}}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

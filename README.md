@@ -1,12 +1,18 @@
-<p align="center"><img src="docs/frameshift.svg" width="100%" alt="FrameShift"></p>
+﻿<p align="center"><img src="docs/frameshift.svg" width="100%" alt="FrameShift"></p>
 
-<h1 align="center">FrameShift 8.0.1 Preview</h1>
+<h1 align="center">FrameShift 8.1.9 Preview</h1>
 <p align="center">Выясните, когда игра подтормаживает, и сравните настройки на своём ПК.</p>
 <p align="center"><strong>Windows 10 / 11 x64</strong> · .NET Framework 4.8 · Русский / English · <a href="LICENSE">MIT</a></p>
 
-<p align="center"><a href="https://github.com/zxcgory/FrameShift/releases/download/v8.0.1-preview/FrameShift-Setup.exe"><strong>Скачать установщик</strong></a>　·　<a href="https://github.com/zxcgory/FrameShift/releases/download/v8.0.1-preview/FrameShift-Portable.zip"><strong>Portable ZIP</strong></a>　·　<a href="https://github.com/zxcgory/FrameShift/releases/tag/v8.0.1-preview">Релиз и SHA-256</a>　·　<a href="#english">English</a></p>
+<p align="center"><a href="https://github.com/zxcgory/FrameShift/releases/download/v8.1.9-preview/FrameShift-Setup.exe"><strong>Скачать установщик</strong></a>　·　<a href="https://github.com/zxcgory/FrameShift/releases/download/v8.1.9-preview/FrameShift-Portable.zip"><strong>Portable ZIP</strong></a>　·　<a href="https://github.com/zxcgory/FrameShift/releases/tag/v8.1.9-preview">Релиз и SHA-256</a>　·　<a href="#english">English</a></p>
 
 <p align="center"><a href="#галерея">Галерея</a> · <a href="#как-проверить-плавность-игры">Быстрый старт</a> · <a href="#обновления-preview">Обновления</a></p>
+
+[Что нового в 8.1.9 Preview](CHANGELOG.md) · Замеры до остановки, сравнение FPS, предпросмотр оверлея, Full Black и контроль служб во время игры.
+
+## Горячие клавиши
+
+В настройках можно изменить или отключить каждое сочетание. Удерживайте Ctrl + Shift и нажмите F4 для отмены замера, F5 для окна программы, F6 для компактного вида, F7 для оверлея, F8 для замера FPS или F9 для записи сессий. Для полноэкранного вывода используйте режим без рамки. Эксклюзивный вывод может скрыть панель.
 
 ## Что делает FrameShift
 
@@ -88,7 +94,7 @@
 
 ## English
 
-FrameShift is a Windows x64 desktop tool for comparing frame times and managing per-game CPU and background app settings. Install the [Preview release](https://github.com/zxcgory/FrameShift/releases/tag/v8.0.1-preview) or fully extract the portable archive. Check the SHA-256 file before use. Windows binaries are not Authenticode signed.
+FrameShift is a Windows x64 desktop tool for comparing frame times and managing per-game CPU and background app settings. Install the [Preview release](https://github.com/zxcgory/FrameShift/releases/tag/v8.1.9-preview) or fully extract the portable archive. Check the SHA-256 file before use. Windows binaries are not Authenticode signed.
 
 - **Games → App rules** protects voice calls and music or adjusts eligible background processes. Closing windows requires confirmation.
 - **Settings → Automation** enables local recording. **Monitoring → Sessions** shows mean FPS, 1% and 0.1% lows, slow frames and available sensor graphs. The screenshots use demo data.
@@ -104,6 +110,6 @@ FrameShift is a Windows x64 desktop tool for comparing frame times and managing 
 
 Run `Build-All.ps1` from an x64 Visual Studio Native Tools terminal with MSVC, Windows SDK and .NET Framework 4.8. The build refreshes the memory helper hash in Engine.cs. Check the changes before committing. Test the installer with `FrameShift-Setup.exe --verify`.
 
-Maintainers sign the exact installer with `Sign-Release.ps1 -Version 8.0.1 -Thumbprint YOUR_RSA_CERT_THUMBPRINT`. The RSA certificate lives in CurrentUser/My. Publish release.txt, release.sig and FrameShift-Setup.exe together under the matching vX.Y.Z-preview tag. Keep the signing key private. Forks must replace the publisher and public key before distributing their own updates.
+Maintainers sign the exact installer with `Sign-Release.ps1 -Version 8.1.9 -Thumbprint YOUR_RSA_CERT_THUMBPRINT`. The RSA certificate lives in CurrentUser/My. Publish release.txt, release.sig and FrameShift-Setup.exe together under the matching vX.Y.Z-preview tag. Keep the signing key private. Forks must replace the publisher and public key before distributing their own updates.
 
 

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Linq;
 using System.Diagnostics;
@@ -161,7 +161,7 @@ partial class GamePanel {
  checking80=true;news80=L("Проверяем релиз…","Checking release…");
  try{
  using(var client=new System.Net.WebClient()){
- client.Headers["User-Agent"]="FrameShift/8.0.1";
+ client.Headers["User-Agent"]="FrameShift/8.1.9";
  string url="https://github.com/"+opt[0]+"/releases/latest/download/";
  string tag=null;
  if(cmp.Equals(opt[0],Publisher801)){
@@ -177,7 +177,7 @@ partial class GamePanel {
  var meta=System.Text.Encoding.ASCII.GetString(msg).Trim().Split('|');Version ver;
  if(meta.Length!=2||!Version.TryParse(meta[0],out ver)||!System.Text.RegularExpressions.Regex.IsMatch(meta[1],"^[a-fA-F0-9]{64}$"))throw new InvalidDataException();
  if(tag!=null&&ver.ToString()!=tag)throw new InvalidDataException();
- if(ver<=new Version("8.0.1")){news80=L("Новых версий нет","Up to date");return;}
+ if(ver<=new Version("8.1.9")){news80=L("Новых версий нет","Up to date");return;}
  var exe=await client.DownloadDataTaskAsync(new Uri(url+"FrameShift-Setup.exe"));
  using(var sha=System.Security.Cryptography.SHA256.Create())if(!cmp.Equals(BitConverter.ToString(sha.ComputeHash(exe)).Replace("-",""),meta[1]))throw new InvalidDataException();
  var dst=e.Data("FrameShift-"+ver+"-Setup.exe");if(!File.Exists(dst))using(var stream=new FileStream(dst,FileMode.CreateNew,FileAccess.Write,FileShare.None))stream.Write(exe,0,exe.Length);

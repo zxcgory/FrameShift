@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Linq;
 using System.Diagnostics;
@@ -45,11 +45,11 @@ partial class GamePanel {
  static SolidColorBrush B(string s){return new SolidColorBrush((Color)ColorConverter.ConvertFromString(Palette62(s)));}
  static TextBlock T(Panel p,string s,double size=15,string color=white,bool bold=false,int bottom=0){
  var x=new TextBlock{Text=s,FontSize=size,Foreground=B(color),FontWeight=bold?FontWeights.SemiBold:FontWeights.Normal,Margin=new Thickness(0,0,0,bottom),TextWrapping=TextWrapping.Wrap};p.Children.Add(x);return x;}
- static StackPanel Row(Panel p){var x=new StackPanel{Orientation=Orientation.Horizontal};p.Children.Add(x);return x;}
+ static WrapPanel Row(Panel p){var x=new WrapPanel{};p.Children.Add(x);return x;}
  static StackPanel Box(Panel p,int pad=20,int gap=14){
  var x=new StackPanel();p.Children.Add(new Border{Background=B(card),CornerRadius=new CornerRadius(16),Padding=new Thickness(pad),Child=x,Margin=new Thickness(0,0,0,gap)});return x;}
  Button Btn(Panel p,string label,Action act,bool main=false,int w=0){
- var x=new Button{Content=label,FontSize=14,FontWeight=FontWeights.SemiBold,Foreground=B(white),Background=B(main?accent:"#262D3E"),Padding=new Thickness(17,11,17,11),Margin=new Thickness(0,0,9,0),Cursor=System.Windows.Input.Cursors.Hand,HorizontalAlignment=HorizontalAlignment.Left};
+ var x=new Button{Content=label,FontSize=14,FontWeight=FontWeights.SemiBold,Foreground=B(white),Background=B(main?accent:"#262D3E"),Padding=new Thickness(17,11,17,11),Margin=new Thickness(0,0,8,8),Cursor=System.Windows.Input.Cursors.Hand,HorizontalAlignment=HorizontalAlignment.Left};
  if(main)x.Foreground=Brushes.White;if(w>0)x.Width=w;
  x.Template=(ControlTemplate)System.Windows.Markup.XamlReader.Parse(@"<ControlTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' TargetType='Button'><Border Background='{TemplateBinding Background}' CornerRadius='10' Padding='{TemplateBinding Padding}'><ContentPresenter VerticalAlignment='Center' HorizontalAlignment='Center'/></Border><ControlTemplate.Triggers><Trigger Property='IsMouseOver' Value='True'><Setter Property='Opacity' Value='.78'/></Trigger><Trigger Property='IsEnabled' Value='False'><Setter Property='Opacity' Value='.5'/></Trigger></ControlTemplate.Triggers></ControlTemplate>");
  if(tips6.ContainsKey(label))x.ToolTip=tips6[label];x.Click+=delegate{try{act();Sync();}catch(Exception ex){MessageBox.Show(this,ex.Message,"FrameShift");}};p.Children.Add(x);return x;}
@@ -62,7 +62,7 @@ partial class GamePanel {
  DockPanel.SetDock(edge,System.Windows.Controls.Dock.Top);frame56.Children.Add(edge);frame56.Children.Add(root);
  logo56.Margin=new Thickness(22,0,0,0);logo56.VerticalAlignment=VerticalAlignment.Center;bar.Children.Add(logo56);
  var mark=new System.Windows.Shapes.Path{Data=Geometry.Parse("M0,23 L9,1 29,1 26,7 14,7 12,12 22,12 19,18 10,18 8,23 Z"),Fill=B("#9875FF"),VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(0,0,9,0)};logo56.Children.Add(mark);
- T(logo56,"FrameShift",19,white,true);T(logo56,"8.0.1 Preview",12,muted,true).Margin=new Thickness(9,6,0,0);
+ T(logo56,"FrameShift",19,white,true);T(logo56,"8.1.9 Preview",12,muted,true).Margin=new Thickness(9,6,0,0);
  var buttons=new StackPanel{Orientation=Orientation.Horizontal,VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(0,0,6,0)};DockPanel.SetDock(buttons,System.Windows.Controls.Dock.Right);bar.Children.Add(buttons);
  Action toggle=()=>WindowState=WindowState==WindowState.Maximized?WindowState.Normal:WindowState.Maximized;
  Func<string,string,Action,Button> button=(glyph,label,act)=>{
@@ -77,10 +77,13 @@ partial class GamePanel {
  bar.Children.Add(dock);T(dock,"●  ",12,mint);mode56=T(dock,"",13,muted,true);
  dock.Children.Add(new Border{Background=B("#323747"),Width=1,Height=19,Margin=new Thickness(22,0,0,0)});
  }
+ DockPanel content81=new DockPanel();WrapPanel tabs81=new WrapPanel();
  public Shell(){
- light=e.Read("light62.ini").FirstOrDefault()=="1";Title="FrameShift   /   8.0.1 Preview";Width=Math.Min(1250,SystemParameters.WorkArea.Width);Height=Math.Min(836,SystemParameters.WorkArea.Height);MinWidth=720;MinHeight=500;WindowStartupLocation=WindowStartupLocation.CenterScreen;Background=B(ink);FontFamily=new FontFamily("Segoe UI");UseLayoutRounding=true;
- Chrome56();SizeChanged+=delegate{scroll.HorizontalScrollBarVisibility=page==1||ActualWidth>=1020?ScrollBarVisibility.Disabled:ScrollBarVisibility.Auto;};root.Background=B(ink);var side=new Border{Child=new ScrollViewer{Content=left,VerticalScrollBarVisibility=ScrollBarVisibility.Auto},Background=B("#10131B"),Width=206,Padding=new Thickness(14,23,12,10)};DockPanel.SetDock(side,System.Windows.Controls.Dock.Left);root.Children.Add(side);
- scroll.VerticalScrollBarVisibility=ScrollBarVisibility.Auto;scroll.Content=body;scroll.HorizontalScrollBarVisibility=ScrollBarVisibility.Auto;body.MinWidth=728;body.Margin=new Thickness(27,22,27,18);var workspace=new Grid();root.Children.Add(workspace);workspace.Children.Add(scroll);workspace.Children.Add(host);host.Visibility=Visibility.Collapsed;
+ using(var logo=System.Drawing.Icon.ExtractAssociatedIcon(System.Reflection.Assembly.GetExecutingAssembly().Location)){Icon=System.Windows.Interop.Imaging.CreateBitmapSourceFromHIcon(logo.Handle,Int32Rect.Empty,BitmapSizeOptions.FromEmptyOptions());}
+ black81=e.Read("light62.ini").FirstOrDefault()=="2";light=e.Read("light62.ini").FirstOrDefault()=="1";Title="FrameShift   /   8.1.9 Preview";Width=Math.Min(1250,SystemParameters.WorkArea.Width);Height=Math.Min(836,SystemParameters.WorkArea.Height);MinWidth=720;MinHeight=500;WindowStartupLocation=WindowStartupLocation.CenterScreen;Background=B(ink);FontFamily=new FontFamily("Segoe UI");UseLayoutRounding=true;
+ Resources[typeof(System.Windows.Controls.Primitives.ScrollBar)]=(Style)System.Windows.Markup.XamlReader.Parse(@"<Style xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' TargetType='ScrollBar'><Style.Triggers><Trigger Property='Orientation' Value='Vertical'><Setter Property='Width' Value='12'/><Setter Property='Template'><Setter.Value><ControlTemplate TargetType='ScrollBar'><Grid Background='Transparent'><Track Name='PART_Track' IsDirectionReversed='True' Orientation='Vertical'><Track.DecreaseRepeatButton><RepeatButton Command='ScrollBar.PageUpCommand' Opacity='0'/></Track.DecreaseRepeatButton><Track.IncreaseRepeatButton><RepeatButton Command='ScrollBar.PageDownCommand' Opacity='0'/></Track.IncreaseRepeatButton><Track.Thumb><Thumb MinHeight='26'><Thumb.Template><ControlTemplate TargetType='Thumb'><Border Background='#777780' CornerRadius='4' Margin='3,2' Opacity='.72'/></ControlTemplate></Thumb.Template></Thumb></Track.Thumb></Track></Grid></ControlTemplate></Setter.Value></Setter></Trigger></Style.Triggers></Style>");
+ Chrome56();SizeChanged+=delegate{scroll.HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled;};root.Background=B(ink);var side=new Border{Child=new ScrollViewer{Content=left,VerticalScrollBarVisibility=ScrollBarVisibility.Auto},Background=B("#10131B"),Width=206,Padding=new Thickness(14,23,12,10)};DockPanel.SetDock(side,System.Windows.Controls.Dock.Left);root.Children.Add(side);
+ scroll.VerticalScrollBarVisibility=ScrollBarVisibility.Auto;scroll.Content=body;scroll.HorizontalScrollBarVisibility=ScrollBarVisibility.Auto;body.MinWidth=728;body.Margin=new Thickness(24,12,24,18);var workspace=new Grid();root.Children.Add(workspace);workspace.Children.Add(content81);DockPanel.SetDock(tabs81,System.Windows.Controls.Dock.Top);content81.Children.Add(tabs81);content81.Children.Add(scroll);scroll.ClipToBounds=true;tabs81.SetBinding(VisibilityProperty,new System.Windows.Data.Binding("Visibility"){Source=scroll});workspace.Children.Add(host);host.Visibility=Visibility.Collapsed;
  e.TopLevel=false;e.FormBorderStyle=F.FormBorderStyle.None;e.Dock=F.DockStyle.Fill;
  var holder=new F.Panel();holder.Controls.Add(e);host.Child=holder;e.Show();var h=e.Handle;
  e.rail.Visible=false;e.sheet.Left=e.desk.Left=0;e.sheet.Top=0;e.ui=this;
@@ -101,8 +104,8 @@ partial class GamePanel {
  if(tab<0)Reveal();else{embedded=tab;e.ShowTools(tab);}
  scroll.Visibility=Visibility.Collapsed;host.Visibility=Visibility.Visible;host.UpdateLayout();e.PerformLayout();left.IsEnabled=tab>=0;}
  public void After(){left.IsEnabled=true;if(embedded<0)Dispatcher.BeginInvoke(new Action(()=>{if(e.layers.Count==0){if(page==8||page==3){host.Visibility=Visibility.Collapsed;scroll.Visibility=Visibility.Visible;}else Go(page);}}));}
- void Go(int k){if(e.phase!=0&&k!=18)return;EndMouse();if(scan6!=null)scan6.Cancel();listening=false;
- body.MinWidth=k==1?220:728;scroll.HorizontalScrollBarVisibility=k==1||ActualWidth>=1020?ScrollBarVisibility.Disabled:ScrollBarVisibility.Auto;page=k;shown=e.chosen;embedded=-1;host.Visibility=Visibility.Collapsed;scroll.Visibility=Visibility.Visible;scroll.ScrollToTop();e.Dashboard();
+ void Go(int k){if(e.phase!=0&&k!=18)return;listen81=-1;EndMouse();if(scan6!=null)scan6.Cancel();listening=false;
+ body.MinWidth=k==1?220:430;scroll.HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled;page=k;shown=e.chosen;embedded=-1;host.Visibility=Visibility.Collapsed;scroll.Visibility=Visibility.Visible;scroll.ScrollToTop();e.Dashboard();
  updates.Clear();body.Children.Clear();left.Children.Clear();launch=null;network=null;info=null;
  mode56.Text=e.automatic?L("Автоматический режим","Automatic mode"):L("Ручной режим","Manual mode");((System.Windows.Shapes.Path)logo56.Children[0]).Fill=B(accent);
  Nav63(k);
@@ -110,7 +113,7 @@ partial class GamePanel {
  MatchTheme();
  var top=new DockPanel();body.Children.Add(top);if(k==0){var chip=T(top,L("●   Обновление каждые 2,5 с","●   Refresh every 2.5 seconds"),13,mint,true,13);DockPanel.SetDock(chip,System.Windows.Controls.Dock.Right);chip.VerticalAlignment=VerticalAlignment.Center;}
  T(top,k==0?L("Состояние ПК","PC status"):Title61(k),28,white,true,k==0?16:4);if(k!=0)T(body,Hint61(k),14,muted,false,15);
- switch(k){case 0:HomeView();break;case 1:Library();break;case 2:Tools();break;case 3:Memory55(0);break;case 4:Overlay6();break;case 5:HistoryView();break;case 6:Net();break;case 7:Settings();break;case 9:Lab6();break;case 10:Reports6();break;case 11:Disk6();break;case 12:Boot6();break;case 13:Backups6();break;case 14:Start61();break;case 15:Latency61();break;case 16:Mouse61();break;case 17:Exchange61();break;case 18:CompareView();break;case 19:TracePage();break;case 20:HardwarePage();break;case 21:HelpPage();break;case 22:Scan63(true);break;case 23:Windows63();break;case 24:Scan63(false);break;case 25:Restore63();break;case 26:Protect72();break;case 27:Rules80();break;case 28:Auto80();break;case 29:Sessions80();break;case 30:Distribution80();break;}
+ switch(k){case 0:HomeView();break;case 1:Library();break;case 2:Tools();break;case 3:Memory55(0);break;case 4:Overlay6();break;case 5:HistoryView();break;case 6:Net();break;case 7:Settings();break;case 9:Lab6();break;case 10:Reports6();break;case 11:Disk6();break;case 12:Boot6();break;case 13:Backups6();break;case 14:Start61();break;case 15:Latency61();break;case 16:Mouse61();break;case 17:Exchange61();break;case 18:CompareView();break;case 19:TracePage();break;case 20:HardwarePage();break;case 21:HelpPage();break;case 22:Scan63(true);break;case 23:Windows63();break;case 24:Scan63(false);break;case 25:Restore63();break;case 26:Protect72();break;case 27:Rules80();break;case 28:Auto80();break;case 29:Sessions80();break;case 30:Distribution80();break;case 31:Keys81();break;}
  info=T(body,"",13,muted);Sync();if(!preview)body.BeginAnimation(OpacityProperty,new DoubleAnimation(.55,1,TimeSpan.FromMilliseconds(165)));
  }
  Brush Cover(int i,bool tall){
@@ -225,7 +228,7 @@ partial class GamePanel {
  void Tools(){
  var x=Box(body);T(x,e.titles[e.chosen],23,white,true,6);T(x,"Сначала создаётся копия настроек. При запуске игры панель снизит приоритет фона. При нехватке памяти возможна очистка ОЗУ.",15,muted,false,16);
  var r=Row(x);Btn(r,L("Ускорить перед игрой","Prepare for game"),()=>{if(pid==0&&!e.samplingRam)Snapshot();e.Optimize();if(e.layers.Count==0)Go(2);},true);Btn(r,L("Ядра и фоновые задачи","Cores and background apps"),Profile);if(e.rollback!=null)Btn(r,L("Отменить","Undo"),()=>{e.rollback();Go(2);});
- x=Box(body);T(x,L("Обслуживание Windows","Windows maintenance"),20,white,true,14);r=Row(x);Btn(r,L("Диагностика","Diagnostics"),()=>Embed(8));Btn(r,L("Файлы и диск","Storage"),()=>Go(11));Btn(r,L("Процессы","Processes"),()=>Embed(4));if(tier==2)Btn(r,L("Службы","Services"),()=>Embed(5));}
+ x=Box(body);T(x,L("Обслуживание Windows","Windows maintenance"),20,white,true,14);r=Row(x);Btn(r,L("Диагностика","Diagnostics"),()=>Embed(8));Btn(r,L("Файлы и диск","Storage"),()=>Go(11));Btn(r,L("Процессы","Processes"),()=>Embed(4));Btn(r,L("Службы","Services"),()=>Embed(5));}
  void Meters(bool big){
  var grid=new System.Windows.Controls.Primitives.UniformGrid{Columns=big?1:3,Margin=new Thickness(0,0,-12,0)};body.Children.Add(grid);
  for(int i=0;i<3;i++){int j=i;var p=Box(grid,17);((Border)p.Parent).Margin=new Thickness(0,0,12,15);
@@ -248,7 +251,8 @@ partial class GamePanel {
  pid=nextId;if(k>=0){title=e.titles[k];Notice80(title+" • "+e.levels[k].Text);since=DateTime.UtcNow;peak=heat=0;sessionCPU=0;sample="Замер FPS не выполнялся";}}
  CheckPair();if(pid!=0){peak=Math.Max(peak,mem);heat=Math.Max(heat,t);sessionCPU=Math.Max(sessionCPU,(int)Number6(sensors[1],@"(\d+)"));}
  }
- public void Report(int id,string result,double[] frames,int n){if(e.phase!=0){PairResult(id,frames,n);return;}if(n>=30){latest=frames.Take(n).ToArray();lastGame=measureTitle;labGame=Array.IndexOf(e.titles,lastGame);advice=Suggest();if(page==9&&embedded<0&&e.layers.Count==0)Go(9);}Finish(result);if(pid==id)sample=result+(n>=30?"    ·    Кадров дольше 50 мс: "+frames.Take(n).Count(ms=>ms>50):"");}
+ bool sparse813;
+ public void Report(int id,string result,double[] frames,int n,double[] stats=null){if(e.phase!=0){PairResult(id,frames,n);return;}if(n>=30){if(page==5&&summary815!=null&&!preview)Last815(summary815,e.Read("benchmarks.log"));sparse813=stats!=null&&stats[5]>1;latest=frames.Take(n).ToArray();lastGame=measureTitle;labGame=Array.IndexOf(e.titles,lastGame);advice=Suggest();if(page==9&&embedded<0&&e.layers.Count==0)Go(9);}Finish(result);if(pid==id)sample=result+(n>=30?"    ·    Кадров дольше 50 мс: "+(sparse813?stats[2]:frames.Take(n).Count(ms=>ms>50)):"");}
  public void Sync(){
  if(page==0&&shown!=e.chosen&&embedded<0&&e.layers.Count==0){Go(0);return;}
  status.Text=pid==0?L("   Ожидание игры","   Waiting for game"):"   "+title;
@@ -259,6 +263,7 @@ partial class GamePanel {
  [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool UnregisterHotKey(IntPtr h,int id);
  [System.Runtime.InteropServices.DllImport("user32.dll")] static extern int GetWindowLong(IntPtr h,int n);
  [System.Runtime.InteropServices.DllImport("user32.dll")] static extern int SetWindowLong(IntPtr h,int n,int value);
+ bool manual813,running813,stopping813;
  int seconds=30,key=119,delay=3,target;bool bound,arming;
  IntPtr hwnd;Window hud;TextBlock hudLabel,clockText;
  Stopwatch watch=new Stopwatch();System.Windows.Threading.DispatcherTimer pulse=new System.Windows.Threading.DispatcherTimer{Interval=TimeSpan.FromMilliseconds(100)};
@@ -274,30 +279,35 @@ partial class GamePanel {
  void LoadCapture(){
  var cfg=File.Exists(ConfigPath())?File.ReadAllLines(ConfigPath()):e.Read("fps52.txt");int v;
  if(cfg.Length>=3){
- if(int.TryParse(cfg[0],out v)&&v>=1&&v<=600)seconds=v;
+ if(int.TryParse(cfg[0],out v)&&v>=1&&v<=3600)seconds=v;
+ manual813=cfg.Length>=5&&cfg[4]=="manual";
  if(int.TryParse(cfg[2],out v)&&v>=0&&v<=10)delay=v;
  if(cfg.Length==3&&int.TryParse(cfg[1],out v)&&(v==0||v>=7&&v<=10))key=v==0?0:111+v;
- int m;if(cfg.Length==4&&int.TryParse(cfg[1],out v)&&v>=0&&v<=254&&int.TryParse(cfg[3],out m)&&m>=0&&m<=15){key=v;mods=m;}}}
+ int m;if(cfg.Length>=4&&int.TryParse(cfg[1],out v)&&v>=0&&v<=254&&int.TryParse(cfg[3],out m)&&m>=0&&m<=15){key=v;mods=m;}}}
  void Setup(){
  hwnd=new System.Windows.Interop.WindowInteropHelper(this).Handle;
- LoadCapture();System.Windows.Interop.HwndSource.FromHwnd(hwnd).AddHook(Hot);SetKey(key,mods);pulse.Tick+=delegate{Countdown();};
- Closed+=delegate{Complete80();EndMouse();pulse.Stop();if(bound)UnregisterHotKey(hwnd,slot);if(hud!=null)hud.Close();};
+ LoadCapture();System.Windows.Interop.HwndSource.FromHwnd(hwnd).AddHook(Hot);SetKey(key,mods);Init81();pulse.Tick+=delegate{Countdown();};
+ Closed+=delegate{if(e.measuring)StopBench();foreach(int id in ids81)if(id!=0)UnregisterHotKey(hwnd,id);Complete80();EndMouse();pulse.Stop();if(bound)UnregisterHotKey(hwnd,slot);if(hud!=null)hud.Close();};
  }
  IntPtr Hot(IntPtr h,int msg,IntPtr wp,IntPtr lp,ref bool handled){
+ if(msg==0x312){int j=Array.IndexOf(ids81,wp.ToInt32());if(listen81>=0||j>=0){handled=true;if(listen81>=0)Go(31);else if(!listening)try{Action81(j);}catch(Exception ex){e.Log(ex.Message);}return IntPtr.Zero;}}
  if(msg==255&&buffer61!=IntPtr.Zero)ReceiveMouse(lp);if(msg==0x312&&wp.ToInt32()==slot&&bound){handled=true;if(!listening)BeginCapture();else{listening=false;Go(5);}}return IntPtr.Zero;}
- void SaveCapture(){File.WriteAllLines(ConfigPath(),new[]{seconds.ToString(),key.ToString(),delay.ToString(),mods.ToString()});}
+ void SaveCapture(){File.WriteAllLines(ConfigPath(),new[]{seconds.ToString(),key.ToString(),delay.ToString(),mods.ToString(),manual813?"manual":"timer"});}
  void Display(string text){
  if(hud==null){
  hud=new Window{WindowStyle=WindowStyle.None,AllowsTransparency=true,Background=Brushes.Transparent,ShowActivated=false,ShowInTaskbar=false,Topmost=true,Focusable=false,IsHitTestVisible=false,ResizeMode=ResizeMode.NoResize,SizeToContent=SizeToContent.WidthAndHeight,Left=SystemParameters.WorkArea.Left+20,Top=SystemParameters.WorkArea.Top+24};
  var p=new StackPanel();hud.Content=new Border{Child=p,Background=B("#EE101421"),CornerRadius=new CornerRadius(10),Padding=new Thickness(18,10,18,12)};
  T(p,"FRAMESHIFT    /    FPS",11,mint,true,3);hudLabel=T(p,"",19,white,true);hudLabel.MaxWidth=410;
  hud.SourceInitialized+=delegate{var handle=new System.Windows.Interop.WindowInteropHelper(hud).Handle;SetWindowLong(handle,-20,GetWindowLong(handle,-20)|0x080000A0);};}
- hudLabel.Text=text;if(!hud.IsVisible)hud.Show();if(clockText!=null)clockText.Text=text;if(page==5)foreach(var a in updates)a();
+ hudLabel.Text=text;if(!hud.IsVisible)hud.Show();Place81(hud,0);if(clockText!=null)clockText.Text=text;if(page==5)foreach(var a in updates)a();
  }
  void Finish(string text){arming=false;watch.Restart();Display(text);pulse.Start();}
+ TextBox durationField812;
+ void Commit812(){if(durationField812==null)return;int n=Duration812(durationField812.Text);if(n>0&&n!=seconds){seconds=n;SaveCapture();}}
  void BeginCapture(){if(traceBusy71)return;if(e.phase>0){StopPair(L("Остановлено","Cancelled"));return;}
- if(e.measuring)return;
+ if(e.measuring){if(running813&&!stopping813){stopping813=true;StopBench();}return;}
  if(arming){Finish(L("Отменено","Cancelled"));return;}
+ if(!manual813&&durationField812!=null&&durationField812.IsVisible){if(Duration812(durationField812.Text)==0)return;Commit812();}
  if(pid==0&&!preview)e.Check();
  if(pid==0){Finish(L("Сначала запусти поддерживаемую игру","Start a supported game first"));return;}
  arming=true;target=pid;watch.Restart();pulse.Start();Countdown();}
@@ -307,42 +317,108 @@ partial class GamePanel {
  if(left>0){Display((e.phase==0?"":stepName71()+"   ")+L("Старт через   ","Starting in   ")+left+L(" с"," s"));return;}
  arming=false;
  if(e.phase>0&&(pid!=testPid||!e.games.Any(g=>g!=null&&!g.HasExited&&g.Id==target))){StopPair("Game closed");return;}if(pid!=target||!e.games.Any(g=>g!=null&&!g.HasExited&&g.Id==target)){Finish(L("Игра закрыта","Game closed"));return;}
- watch.Restart();measureMem=measureGpu=measureTemp=0;measureTitle=title;e.Sample(seconds);
+ watch.Restart();measureMem=measureGpu=measureTemp=0;measureTitle=title;running813=manual813&&e.phase==0;stopping813=false;e.Sample(running813?0:seconds);
  if(!e.measuring){if(e.phase>0){StopPair("Game unavailable");return;}Finish(L("Игра недоступна","Game unavailable"));return;}}
- if(e.measuring){int left=seconds-(int)watch.Elapsed.TotalSeconds;Display((e.phase==0?"":stepName71()+"   ")+(left>0?L("Запись   ","Recording   ")+TimeSpan.FromSeconds(left).ToString(@"mm\:ss"):L("Расчёт FPS…","Calculating FPS…")));}
+ if(e.measuring&&running813&&e.phase==0){if(pid!=target&&!stopping813){stopping813=true;StopBench();}Display(stopping813?L("Расчёт FPS…","Calculating FPS…"):L("Запись   ","Recording   ")+((int)watch.Elapsed.TotalHours).ToString("00")+watch.Elapsed.ToString(@"\:mm\:ss")+"   ·   "+(bound?Combo():L("Стоп в приложении","Stop in app")));return;}
+ if(e.measuring){int left=seconds-(int)watch.Elapsed.TotalSeconds;Display((e.phase==0?"":stepName71()+"   ")+(left>0?L("Запись   ","Recording   ")+Time812(left):L("Расчёт FPS…","Calculating FPS…")));}
  else if(watch.Elapsed.TotalSeconds>=4){pulse.Stop();hud.Hide();}}
+ static int Duration812(string text){
+ var parts=text.Trim().Split(':');int a,b=0;
+ if(parts.Length>2||!int.TryParse(parts[0],out a)||a<0||a>3600)return 0;
+ if(parts.Length==2){if(!int.TryParse(parts[1],out b)||b<0||b>59)return 0;a=a*60+b;}
+ return a>=1&&a<=3600?a:0;}
+ static string Time812(int n){return (n/60).ToString("00")+":"+(n%60).ToString("00");}
+ StackPanel summary815;
+ void Last815(StackPanel p,string[] rows){
+ p.Children.Clear();
+ T(p,L("Последний замер","Latest test"),18,white,true,6);
+ string game="",duration="";double fps=0,low=0,prev=0,prevLow=0;string[] data=null;
+ for(int i=rows.Length-1;i>0;i--){
+ if(!rows[i].StartsWith("FPS "))continue;
+ var parts=rows[i].Split(new[]{"   /   "},StringSplitOptions.None);
+ var head=rows[i-1].Split(new[]{"  •  "},StringSplitOptions.None);
+ if(parts.Length<2||head.Length<2)continue;
+ int pos=head[0].IndexOf("   ");if(pos<0)continue;
+ string name=head[0].Substring(pos+3).Trim();if(name==""||game!=""&&name!=game)continue;
+ double f,l;var ci=System.Globalization.CultureInfo.InvariantCulture;var style=System.Globalization.NumberStyles.Float;
+ if(!double.TryParse(parts[0].Substring(4).Replace(',','.'),style,ci,out f)||!double.TryParse(parts[1].Replace("1% Low ","").Replace(',','.'),style,ci,out l)||!(f>0&&l>0&&f<100000&&l<100000))continue;
+ if(game!=""){prev=f;prevLow=l;break;}
+ game=name;fps=f;low=l;int sec;duration=int.TryParse(head[1].Split(' ')[0],out sec)&&sec>=0?Time812(sec):head[1];
+ if(i+1<rows.Length&&rows[i+1].StartsWith("@815 "))data=rows[i+1].Split(' ');
+ }
+ if(game==""){T(p,L("После первого замера здесь появятся FPS, 1% Low, график времени кадра и число длинных кадров.","Run a test to see FPS, 1% Low, frame times and slow frames."),15,muted,false,12);T(p,L("Повтори замер в той же игре для сравнения.","Test the same game again to compare."),14,mint);return;}
+ T(p,game+"    ·    "+duration,15,mint,true,13);
+ var grid=new Grid();p.Children.Add(grid);
+ for(int j=0;j<3;j++){grid.ColumnDefinitions.Add(new ColumnDefinition());var cell=new StackPanel();System.Windows.Controls.Grid.SetColumn(cell,j);grid.Children.Add(cell);
+ T(cell,new[]{L("Средний FPS","Avg FPS"),"1% Low",L("Кадры > 50 мс","Frames > 50 ms")}[j],13,muted,false,2);
+ T(cell,j==2?(data!=null&&data.Length>1?data[1]:"—"):(j==0?fps:low).ToString("0.#"),22,j==2?"#FFBC69":white,true,8);}
+ if(data!=null&&data.Length>4){
+ var values=data.Skip(3).Take(120).Select(v=>{int n;return int.TryParse(v,out n)&&n>=0?n/10.0:0;}).ToArray();
+ double max=Math.Max(1,values.Max());
+ T(p,L("Время кадра","Frame time")+"  ·  "+(data[2]=="1"?L("выборка","sample"):L("пик","peak"))+" "+max.ToString("0.#")+L(" мс"," ms"),13,muted,false,4);
+ var c=new Canvas{Width=360,Height=54};var line=new Polyline{Stroke=B(mint),StrokeThickness=1.8};var fill=new Polygon{Fill=B(mint),Opacity=.12};fill.Points.Add(new Point(0,54));
+ for(int j=0;j<values.Length;j++){var pt=new Point(j*360.0/(values.Length-1),53-51*values[j]/max);line.Points.Add(pt);fill.Points.Add(pt);}
+ fill.Points.Add(new Point(360,54));c.Children.Add(fill);c.Children.Add(line);p.Children.Add(new Viewbox{Child=c,Height=54,Stretch=Stretch.Fill});}
+ else T(p,L("В старом замере нет данных по отдельным кадрам.","Frame data unavailable for older tests."),14,muted);
+ T(p,prev==0?L("Первый замер в этой игре","First test for this game"):L("К прошлому замеру этой игры","Previous test in this game"),13,muted).Margin=new Thickness(0,10,0,2);
+ if(prev>0)T(p,"FPS  "+(fps-prev).ToString("+0.#;-0.#;0")+"      1% Low  "+(low-prevLow).ToString("+0.#;-0.#;0"),15,white,true);
+ }
  void CapturePanel(){
- var x=Box(body);T(x,L("Замер FPS","FPS test"),21,white,true,6);
- clockText=T(x,arming||e.measuring?hudLabel.Text:L("Готов к замеру   ·   ","Ready   ·   ")+seconds+L(" с"," s"),16,mint,true,12);
- var options=new StackPanel();x.Children.Add(options);
- var r=Row(options);T(r,L("Длительность    ","Duration    "),15,white,true).VerticalAlignment=VerticalAlignment.Center;
- foreach(int n in new[]{5,10,15,30,60,90,120})Btn(r,n+L(" с"," s"),()=>{seconds=n;SaveCapture();Go(page);},n==seconds);
- var custom=Row(options);custom.Margin=new Thickness(0,12,0,0);
- T(custom,L("Своё время    ","Custom    "),15,white,true).VerticalAlignment=VerticalAlignment.Center;
- var field=new TextBox{Text=seconds.ToString(),Width=85,FontSize=17,Padding=new Thickness(8,5,8,5),Foreground=B(white),CaretBrush=B(white),Background=B("#21293B"),BorderBrush=B(accent),VerticalAlignment=VerticalAlignment.Center,TextAlignment=TextAlignment.Center,MaxLength=6};custom.Children.Add(field);
- var hint=T(custom,L("   сек.   ·   1–600      ","   seconds   ·   1–600      "),14,muted);hint.VerticalAlignment=VerticalAlignment.Center;
- Action apply=()=>{int n;if(!int.TryParse(field.Text,out n)||n<1||n>600){hint.Text=L("   Нужно от 1 до 600 с    ","   Enter 1 to 600 s    ");hint.Foreground=B("#FFC167");field.SelectAll();field.Focus();return;}seconds=n;SaveCapture();Go(5);};
- Btn(custom,L("Применить","Apply"),apply);field.KeyDown+=(s,a)=>{if(a.Key==System.Windows.Input.Key.Enter){a.Handled=true;apply();}};
- r=Row(options);r.Margin=new Thickness(0,12,0,12);T(r,L("До старта    ","Countdown    "),15,white,true).VerticalAlignment=VerticalAlignment.Center;
- foreach(int n in new[]{0,3,5,10})Btn(r,n+L(" с"," s"),()=>{delay=n;SaveCapture();Go(page);},delay==n);
- r=Row(options);T(r,L("Горячая клавиша    ","Shortcut    "),15,white,true).VerticalAlignment=VerticalAlignment.Center;
- Button rec=null;TextBlock msg=null;
- rec=Btn(r,Combo(),()=>{listening=!listening;rec.Focus();rec.Content=listening?L("Нажми клавиши…","Press keys…"):Combo();msg.Text=listening?"Нажми клавишу или сочетание. Esc отменяет выбор.":L("Текущий выбор сохранён.","Saved.");},true);
- Btn(r,L("По умолчанию","Default"),()=>{if(SetKey(119,6)){SaveCapture();Go(5);}else msg.Text="Ctrl + Shift + F8 занята. Выбери другое сочетание.";});
- Btn(r,L("Выкл","Off"),()=>{SetKey(0,0);SaveCapture();Go(5);});
- msg=T(options,key==0?L("Запуск кнопкой","Button only"):bound?L("Нажми на сочетание, чтобы изменить его. Повторное нажатие в игре отменяет отсчёт.","Click the shortcut to change it. Press it again during countdown to cancel."):"Комбинация занята. Выбери другую клавишу.",14,bound||key==0?muted:"#FFBD60");msg.Margin=new Thickness(0,10,0,14);
- rec.LostKeyboardFocus+=delegate{if(listening){listening=false;rec.Content=Combo();msg.Text=L("Выбор отменён.","Cancelled");}}; 
- rec.PreviewKeyDown+=(s,a)=>{if(!listening)return;a.Handled=true;if(a.IsRepeat)return;
- var code=a.Key==System.Windows.Input.Key.System?a.SystemKey:a.Key;
- int vk=System.Windows.Input.KeyInterop.VirtualKeyFromKey(code);
- if(vk==27){listening=false;rec.Content=Combo();msg.Text=L("Выбор отменён.","Cancelled");return;}
- if(vk<=0||vk>=160&&vk<=165||vk>=16&&vk<=18||vk==91||vk==92)return;
- int mask=(int)System.Windows.Input.Keyboard.Modifiers;
- if(!SetKey(vk,mask)){msg.Foreground=B("#FFBD60");msg.Text="Сочетание занято или недоступно. Попробуй другое или нажми Esc.";return;}
- listening=false;SaveCapture();Go(5);};
- var start=Btn(x,L("Начать замер","Start test"),BeginCapture,true);
- Action update=()=>{options.IsEnabled=!arming&&!e.measuring;start.IsEnabled=!e.measuring;start.Content=arming?L("Отменить отсчёт","Cancel"):e.measuring?L("Идёт запись","Recording"):L("Начать замер","Start test");};updates.Add(update);update();
- T(x,L("Таймер появится в левом верхнем углу. Для отображения поверх игры выбери оконный режим без рамки.","The timer appears at the top left. Use borderless windowed mode in game."),14,muted).Margin=new Thickness(0,10,0,0);}
+ var layout=new Grid();body.Children.Add(layout);layout.ColumnDefinitions.Add(new ColumnDefinition());layout.ColumnDefinitions.Add(new ColumnDefinition());layout.RowDefinitions.Add(new RowDefinition{Height=GridLength.Auto});layout.RowDefinitions.Add(new RowDefinition{Height=GridLength.Auto});
+ var left815=new StackPanel();var right815=new StackPanel();layout.Children.Add(left815);layout.Children.Add(right815);
+ Action fit=()=>{bool wide=layout.ActualWidth>=790;layout.ColumnDefinitions[1].Width=new GridLength(wide?1:0,GridUnitType.Star);System.Windows.Controls.Grid.SetColumn(right815,wide?1:0);System.Windows.Controls.Grid.SetRow(right815,wide?0:1);right815.Margin=new Thickness(wide?14:0,0,0,0);};layout.SizeChanged+=delegate{fit();};fit();
+ summary815=Box(right815,20);Last815(summary815,preview?new string[0]:e.Read("benchmarks.log"));
+ var x=Box(left815,22);var options=new StackPanel();x.Children.Add(options);
+ var mode=Row(options);Btn(mode,L("По таймеру","Timed"),()=>{manual813=false;SaveCapture();Go(5);},!manual813);Btn(mode,L("До остановки","Until stopped"),()=>{manual813=true;SaveCapture();Go(5);},manual813);
+ if(manual813)T(options,bound?L("Нажмите ","Press ")+Combo()+L(" для старта и ещё раз для сохранения замера."," to start and again to save."):L("Назначьте клавишу или используйте кнопку ниже.","Set a shortcut or use the button below."),15,muted).Margin=new Thickness(0,14,0,0);
+  var row=Row(options);row.Visibility=manual813?Visibility.Collapsed:Visibility.Visible;row.Margin=new Thickness(0,14,0,0);var title=T(row,L("Длительность","Duration"),16,white,true);title.VerticalAlignment=VerticalAlignment.Center;
+ var field=new TextBox{Text=Time812(seconds),Width=115,FontSize=21,Padding=new Thickness(9,6,9,6),Margin=new Thickness(18,0,14,0),Foreground=B(white),CaretBrush=B(white),Background=B("#21293B"),BorderBrush=B(accent),TextAlignment=TextAlignment.Center,MaxLength=7};row.Children.Add(field);
+ var hint=T(row,"",14,muted);hint.VerticalAlignment=VerticalAlignment.Center;
+ var more=new StackPanel();var extra=new Expander{Header=L("Отсчёт перед стартом","Countdown"),Content=more,Foreground=B(muted),Margin=new Thickness(0,16,0,16)};options.Children.Add(extra);
+ var choices=Row(more);choices.Margin=new Thickness(0,10,0,0);
+ Action render=null;render=()=>{choices.Children.Clear();foreach(int n in new[]{0,3,5,10})Btn(choices,n+L(" с"," s"),()=>{delay=n;SaveCapture();render();},delay==n);extra.Header=L("Отсчёт    ·    ","Countdown    ·    ")+(delay==0?L("Без задержки","None"):delay+L(" с"," s"));};render();
+ var actions=Row(x);var start=Btn(actions,L("Начать замер","Start test"),BeginCapture,true);
+ var shortcut=Btn(actions,Combo(),()=>Go(31));shortcut.ToolTip=L("Изменить горячие клавиши","Change shortcuts");
+ clockText=T(x,"",15,mint,true);
+ Action update=()=>{bool busy=arming||e.measuring;options.IsEnabled=!busy;shortcut.IsEnabled=!busy;
+ bool canStop=e.measuring&&running813&&e.phase==0&&!stopping813;start.IsEnabled=canStop||(!e.measuring&&(manual813||arming||Duration812(field.Text)>0));start.Content=canStop?L("Завершить и сохранить","Stop and save"):arming?L("Отменить отсчёт","Cancel"):e.measuring?L("Идёт запись","Recording"):L("Начать замер","Start test");};
+ Action validate=()=>{int n=Duration812(field.Text);hint.Text=n==0?L("От 1 секунды до 60:00","1 second to 60:00"):L("мин:сек или секунды","mm:ss or seconds");hint.Foreground=B(n==0?"#FFBC69":muted);update();};
+ durationField812=field;field.TextChanged+=delegate{validate();};field.LostKeyboardFocus+=delegate{if(Duration812(field.Text)>0){Commit812();field.Text=Time812(seconds);}};
+ field.KeyDown+=(s,a)=>{if(a.Key==System.Windows.Input.Key.Enter){a.Handled=true;if(Duration812(field.Text)>0)start.Focus();}};
+ validate();updates.Add(update);
+ if(arming||e.measuring)clockText.Text=hudLabel.Text;else if(!bound&&key!=0)clockText.Text=L("Сочетание занято","Shortcut unavailable");
+ }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
  
 public void ConfirmMemory(string title,string text,string yes,Action accept){
  var section=Box(body);T(section,title,20,white,true,10);T(section,text,15,muted,false,16);
@@ -403,7 +479,7 @@ public void ConfirmMemory(string title,string text,string yes,Action accept){
  };updates.Add(draw);c.SizeChanged+=delegate{draw();};draw();
  }
  void MatchTheme(){
- e.ink=System.Drawing.ColorTranslator.FromHtml(ink);e.surface=System.Drawing.ColorTranslator.FromHtml(card);e.muted=System.Drawing.ColorTranslator.FromHtml(muted);
+ e.ink=System.Drawing.ColorTranslator.FromHtml(black81?"#000000":ink);e.surface=System.Drawing.ColorTranslator.FromHtml(black81?"#101010":card);e.muted=System.Drawing.ColorTranslator.FromHtml(muted);
  e.accent=e.mint=System.Drawing.ColorTranslator.FromHtml(mint);
  e.BackColor=e.sheet.BackColor=e.desk.BackColor=e.ink;
  }
@@ -446,7 +522,7 @@ public void ConfirmMemory(string title,string text,string yes,Action accept){
  var ids=chosen();if(ids.Length==0)return;
  if(e.measuring||arming){msg.Text="Дождись завершения замера.";return;}
  if(!confirm){confirm=true;refresh();return;}
- var skip=new HashSet<int>(ids);if(!sessions)foreach(int id in ids){skip.Add(id+1);if(id+2<lines.Length&&lines[id+2]=="")skip.Add(id+2);}
+ var skip=new HashSet<int>(ids);if(!sessions)foreach(int id in ids){skip.Add(id+1);int end=id+2;if(end<lines.Length&&lines[end].StartsWith("@815 "))skip.Add(end++);if(end<lines.Length&&lines[end]=="")skip.Add(end);}
  if(!sessions)latest=new double[0];ReplaceLog(file,lines,lines.Where((z,i)=>!skip.Contains(i)).ToArray());Clean57(sessions,"Удалено записей: "+ids.Length+". Последнюю очистку можно отменить.");});
  var cancel=Btn(actions,L("Отмена","Cancel"),()=>{confirm=false;refresh();});
  refresh=()=>{var total=chosen().Length;count.Text="Выбрано "+total+" из "+checks.Count;remove.IsEnabled=total>0;remove.Background=B("#B83654");remove.Content=confirm?L("Подтвердить удаление","Confirm deletion"):L("Удалить выбранные","Delete selected");panel.IsEnabled=p.IsEnabled=!confirm;if(restore!=null)restore.IsEnabled=!confirm;cancel.Visibility=confirm?Visibility.Visible:Visibility.Collapsed;msg.Visibility=confirm||result!=""?Visibility.Visible:Visibility.Collapsed;msg.Text=confirm?"Удалить выбранные записи ("+total+")?":result;};refresh();
@@ -458,14 +534,14 @@ public void ConfirmMemory(string title,string text,string yes,Action accept){
  restore=Btn(actions,L("Отменить очистку","Undo"),()=>{if(!confirm&&!arming&&!e.measuring){ReplaceLog(file,lines,backup);Clean57(sessions,"История восстановлена.");}});
  restore.ToolTip="Доступно до появления новых записей в этом списке.";}}
  }
- void HistoryView(){var nav=Row(body);nav.Margin=new Thickness(0,0,0,12);Btn(nav,Title61(18),()=>Go(18),true);Btn(nav,Title61(19),()=>Go(19));Btn(nav,Title61(21),()=>Go(21));
- CapturePanel();var x=Box(body);T(x,L("FPS, 1% Low и кадры дольше 50 мс относятся к последнему замеру.","FPS, 1% Low and frames over 50 ms refer to the latest test."),14,muted,false,12);var r=Row(x);Btn(r,L("График и сравнение","Compare results"),()=>Go(9),true);Btn(r,L("Очистить историю","Clear history"),()=>Clean57(false));Btn(r,L("Журнал действий","Activity log"),()=>Embed(7));
+ void HistoryView(){
+ CapturePanel();var x=Box(body);var history=new Expander{Header=L("Результаты и история","Results and history"),Foreground=B(white),FontSize=16};x.Children.Add(history);var links=new StackPanel{Margin=new Thickness(0,14,0,0)};history.Content=links;var r=Row(links);Btn(r,L("График и сравнение","Compare results"),()=>Go(9),true);Btn(r,L("Очистить историю","Clear history"),()=>Clean57(false));Btn(r,L("Журнал действий","Activity log"),()=>Embed(7));
  }
- void Settings(){Btn(body,Title61(26),()=>Go(26));Appearance62();Btn(body,Title61(14),()=>Go(14));Look6();
+ void Settings(){Appearance62();Look6();
  var x=Box(body);T(x,L("Цвет интерфейса","Accent color"),20,white,true,14);var r=Row(x);
  for(int i=0;i<5;i++){int j=i;Btn(r,(accent==colors[i]?"✓  ":"")+themes[i],()=>{accent=colors[j];File.WriteAllText(e.Data("style5.txt"),themes[j]);custom="";Store6();}).Background=B(colors[i]);}
- x=Box(body);T(x,L("Автоматический режим","Automatic mode"),20,white,true,8);T(x,L("Запускать FrameShift вместе с Windows и сворачивать в трей при закрытии. Профиль применяется при обнаружении игры.","Start with Windows and minimize to tray on close. Profiles apply when games are detected."),15,muted,false,15);
- Btn(x,e.automatic?L("Отключить","Disable"):L("Включить","Enable"),()=>{e.SaveAutomation(!e.automatic);Go(7);},true);
+
+
  Btn(body,L("Выйти из FrameShift","Exit FrameShift"),()=>{e.quit=true;Close();});}
  static System.Net.IPAddress Gateway(){
  foreach(var nic in NetworkInterface.GetAllNetworkInterfaces().Where(n=>n.OperationalStatus==OperationalStatus.Up).OrderByDescending(n=>n.NetworkInterfaceType==NetworkInterfaceType.Wireless80211||n.NetworkInterfaceType==NetworkInterfaceType.Ethernet))
