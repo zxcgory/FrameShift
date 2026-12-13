@@ -1,0 +1,16 @@
+*.exe
+*.dll
+*.obj
+*.lib
+*.exp
+*.pdb
+*.zip
+*.etl
+*.csv
+*.log
+*.pfx
+*.key
+*.pem
+verify-*/
+release.txt
+release.sig
