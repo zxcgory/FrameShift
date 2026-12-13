@@ -1,12 +1,22 @@
 <p align="center"><img src="docs/frameshift.svg" width="100%" alt="FrameShift"></p>
 
 <h1 align="center">FrameShift 8.0.1 Preview</h1>
-<p align="center">Игровые профили, анализ плавности и управление фоновыми приложениями для Windows.</p>
+<p align="center">Выясните, когда игра подтормаживает, и сравните настройки на своём ПК.</p>
 <p align="center"><strong>Windows 10 / 11 x64</strong> · .NET Framework 4.8 · Русский / English · <a href="LICENSE">MIT</a></p>
 
 <p align="center"><a href="https://github.com/zxcgory/FrameShift/releases/download/v8.0.1-preview/FrameShift-Setup.exe"><strong>Скачать установщик</strong></a>　·　<a href="https://github.com/zxcgory/FrameShift/releases/download/v8.0.1-preview/FrameShift-Portable.zip"><strong>Portable ZIP</strong></a>　·　<a href="https://github.com/zxcgory/FrameShift/releases/tag/v8.0.1-preview">Релиз и SHA-256</a>　·　<a href="#english">English</a></p>
 
 <p align="center"><a href="#галерея">Галерея</a> · <a href="#как-проверить-плавность-игры">Быстрый старт</a> · <a href="#обновления-preview">Обновления</a></p>
+
+## Что делает FrameShift
+
+**FrameShift помогает проверить, почему игра дёргается даже при высоком FPS.** Программа показывает, сколько времени занимает каждый кадр, и помогает сравнить одну и ту же игровую сцену с разными настройками Windows.
+
+- **При запуске игры** FrameShift распознаёт поддерживаемую игру и применяет её профиль. Можно выбрать ядра процессора, план питания и приложения, которым разрешено снижать приоритет. Discord и музыку можно оставить без ограничений.
+- **Во время игры** оверлей показывает FPS, загрузку и доступные температуры процессора и видеокарты. По горячей клавише можно запустить замер на выбранное время.
+- **После выхода** FrameShift возвращает временные настройки. Если запись была включена, в отчёте можно увидеть просадки FPS, число кадров дольше 50 мс и загрузку системы в эти моменты.
+
+Например, если в CS2 короткие зависания портят игру при среднем FPS выше 250, запустите **«Мониторинг → Ядра и A/B»** и повторите одну сцену. Сравните 1% Low и число долгих кадров. Так вы проверите, помогает ли конкретная настройка на вашем ПК, прежде чем сохранить её.
 
 [![Главная FrameShift с графиками CPU, GPU и памяти и профилем Counter-Strike 2](docs/dashboard.png)](docs/dashboard.png)
 
