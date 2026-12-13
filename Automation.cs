@@ -148,6 +148,7 @@ partial class GamePanel {
  if(!Idle80()||e.measuring||arming||e.phase>0||e.layers.Count>0||desktop||pid!=0||e.games.Any(g=>g!=null))return false;
  if(DateTime.UtcNow<sensor80)return true;sensor80=DateTime.UtcNow.AddSeconds(12);return false;}
 
+ const string Publisher801="zxcgory/FrameShift",Key801="0XofnmmcUJiDmU2LgwNj6OwCxW5AdJ6Um8nl/SWhi2+y0fGY9sxQa9It+itr17N1lb7IXVK06L+BMrlb49GoVQ4UZDcg7uOA4eUL8PE+MgwldMaz4P+LGkphz00bvvq7WyTqfBY9gW24WMJB8pp6lNbUvApjX/Ukq4TJ71K1k30AAQTbGozfHzdD+FIJAjT+Y/LosVS81RjXA/4PHnr2mARDMZmzzu/SKV13P8Q0UVC5pwa5n6kzGlzfeJ35+Y+lKzvIAG+VdZQ3MXeSGJYjShSGL+oj2QkaLl7nD4vzzIKkJM1uFdNDo9Rpk0C0P5GwcuW/B0fm44UYXfHkv2v3aPW/uwnnByB+yr2ThRCKEQviHCPdCc9pMT/mxBimC0YUOBunmRRsc3TTJCNAnBkpCPDklIVFFGwgP6kBVS3TgIqjjvZ80cIUJAD1WZk6SGtvk8QN/8U6RA4Lgxv3+cLySEkl6PfnHkIv6P1hmM1lol8rr7A098LKcMmeDnoM8+Bx";
  const string trust80="updates80.ini";bool checking80;string news80="";
  static bool Verify80(byte[] file,byte[] sig,string key){
  using(var rsa=new System.Security.Cryptography.RSACryptoServiceProvider()){
@@ -160,14 +161,23 @@ partial class GamePanel {
  checking80=true;news80=L("Проверяем релиз…","Checking release…");
  try{
  using(var client=new System.Net.WebClient()){
- client.Headers["User-Agent"]="FrameShift/8.0";
- var url="https://github.com/"+opt[0]+"/releases/latest/download/";
+ client.Headers["User-Agent"]="FrameShift/8.0.1";
+ string url="https://github.com/"+opt[0]+"/releases/latest/download/";
+ string tag=null;
+ if(cmp.Equals(opt[0],Publisher801)){
+ if(opt[1]!=Key801)throw new InvalidDataException();
+ var list=await client.DownloadStringTaskAsync(new Uri("https://api.github.com/repos/"+Publisher801+"/releases?per_page=20"));
+ var match=System.Text.RegularExpressions.Regex.Match(list,"\"tag_name\"\\s*:\\s*\"v([0-9]+\\.[0-9]+\\.[0-9]+)-preview\"");
+ if(!match.Success)throw new InvalidDataException();
+ tag=match.Groups[1].Value;
+ url="https://github.com/"+Publisher801+"/releases/download/v"+tag+"-preview/";}
  var msg=await client.DownloadDataTaskAsync(new Uri(url+"release.txt"));
  var sig=await client.DownloadDataTaskAsync(new Uri(url+"release.sig"));
  if(!Verify80(msg,sig,opt[1]))throw new InvalidDataException();
  var meta=System.Text.Encoding.ASCII.GetString(msg).Trim().Split('|');Version ver;
  if(meta.Length!=2||!Version.TryParse(meta[0],out ver)||!System.Text.RegularExpressions.Regex.IsMatch(meta[1],"^[a-fA-F0-9]{64}$"))throw new InvalidDataException();
- if(ver<=new Version("8.0.0")){news80=L("Новых версий нет","Up to date");return;}
+ if(tag!=null&&ver.ToString()!=tag)throw new InvalidDataException();
+ if(ver<=new Version("8.0.1")){news80=L("Новых версий нет","Up to date");return;}
  var exe=await client.DownloadDataTaskAsync(new Uri(url+"FrameShift-Setup.exe"));
  using(var sha=System.Security.Cryptography.SHA256.Create())if(!cmp.Equals(BitConverter.ToString(sha.ComputeHash(exe)).Replace("-",""),meta[1]))throw new InvalidDataException();
  var dst=e.Data("FrameShift-"+ver+"-Setup.exe");if(!File.Exists(dst))using(var stream=new FileStream(dst,FileMode.CreateNew,FileAccess.Write,FileShare.None))stream.Write(exe,0,exe.Length);
@@ -190,11 +200,13 @@ partial class GamePanel {
  catch{Restore6(snapshot);throw;}e.quit=true;Close();});
  Btn(row,Title61(13),()=>Go(13));
  var q=Box(body);T(q,L("Подписанные обновления GitHub","Signed GitHub updates"),18,white,true,6);
- T(q,L("Введите репозиторий и открытый модуль RSA от издателя. При запуске скачивается проверенный установщик. Запускайте его вручную после выхода из программы.","Supply the publisher repository and RSA public modulus. Startup downloads verified installers. Run them manually after exiting the app."),14,muted,false,8);
+ T(q,L("Официальный канал Preview • zxcgory/FrameShift. При запуске проверяем подпись и скачиваем новые версии. Установщик запускаете вы после выхода из FrameShift.","Official Preview channel • zxcgory/FrameShift. Startup checks the signature and downloads newer versions. Run the installer yourself after exiting FrameShift."),14,muted,false,8);
+ Btn(q,L("Включить обновления Preview","Enable Preview updates"),()=>{if(checking80)return;e.Write80(trust80,new[]{Publisher801,Key801});Go(30);Update80();},true);
+ var advanced=new StackPanel();var advancedBox=new Expander{Header=L("Другой издатель","Custom publisher"),Foreground=B(white),Content=advanced};q.Children.Add(advancedBox);
  var saved=e.Read(trust80);var repo=new TextBox{Text=saved.FirstOrDefault()??"",Padding=new Thickness(7),MaxLength=150,ToolTip="owner/repo"};
  var key=new TextBox{Text=saved.Skip(1).FirstOrDefault()??"",Padding=new Thickness(7),MaxLength=700,ToolTip="Base64 RSA modulus"};
- T(q,L("Репозиторий   owner/repo","Repository   owner/repo"),13,muted);q.Children.Add(repo);T(q,L("Открытый ключ • модуль Base64","Public key • Base64 modulus"),13,muted);q.Children.Add(key);
- var buttons=Row(q);Btn(buttons,L("Включить и проверить","Enable and check"),()=>{if(checking80)return;var m=Convert.FromBase64String(key.Text.Trim());if(m.Length<256||m.Length>512||!Slug80(repo.Text.Trim()))throw new InvalidDataException();e.Write80(trust80,new[]{repo.Text.Trim(),key.Text.Trim()});Update80();});
+ T(advanced,L("Репозиторий   owner/repo","Repository   owner/repo"),13,muted);advanced.Children.Add(repo);T(advanced,L("Открытый ключ • модуль Base64","Public key • Base64 modulus"),13,muted);advanced.Children.Add(key);
+ var buttons=Row(q);Btn(advanced,L("Включить и проверить","Enable and check"),()=>{if(checking80)return;var m=Convert.FromBase64String(key.Text.Trim());if(m.Length<256||m.Length>512||!Slug80(repo.Text.Trim())||cmp.Equals(repo.Text.Trim(),Publisher801)&&key.Text.Trim()!=Key801)throw new InvalidDataException();e.Write80(trust80,new[]{repo.Text.Trim(),key.Text.Trim()});Update80();});
  Btn(buttons,L("Отключить","Disable"),()=>{if(!checking80){File.Delete(e.Data(trust80));news80="";Go(30);}});
  var state=T(q,"",14,mint,true);updates.Add(()=>state.Text=news80!=""?news80:File.Exists(e.Data(trust80))?L("Включено","Enabled"):L("Выключено","Off"));}
  IEnumerable<string> Portable80(){return files6.Where(x=>x!="windows-options.txt"&&x!="power62.txt");}

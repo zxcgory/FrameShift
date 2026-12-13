@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="270" viewBox="0 0 1200 270" role="img" aria-label="FrameShift • Windows game performance">
+<defs>
+ <linearGradient id="bg"><stop stop-color="#0e1019"/><stop offset="1" stop-color="#21193d"/></linearGradient>
+ <linearGradient id="violet" x2="0.8" y2="1"><stop stop-color="#b19bff"/><stop offset="1" stop-color="#7334ff"/></linearGradient>
+ <pattern id="grid" width="44" height="44" patternUnits="userSpaceOnUse"><path d="M44 0H0V44" fill="none" stroke="#887ac1" opacity=".23"/></pattern>
+</defs>
+<rect width="1200" height="270" rx="26" fill="url(#bg)"/>
+<path fill="url(#grid)" d="M680 22H1174V248H680z"/>
+<g fill="none" stroke-linejoin="round" stroke-linecap="round">
+<path stroke="#8855ff" stroke-width="4" d="M698 166L744 152 778 169 804 146 838 153 863 98 881 182 896 137 929 146 958 89 984 163 1020 152 1032 189 1056 137 1101 155 1150 119"/>
+<path stroke="#42e6c1" stroke-width="5" d="M698 111L738 102 778 109 828 96 869 103 900 85 931 94 965 75 990 85 1016 79 1056 83 1104 67 1148 76"/>
+</g>
+<circle cx="1148" cy="76" r="7" fill="#42e6c1"/>
+<path fill="url(#violet)" d="M60 196L111 72H229L214 107H136L129 125H194L180 158H115L99 196Z"/>
+<path fill="#42e6c1" d="M121 196L132 169H167L156 196Z"/>
+<g font-family="Segoe UI,Arial,sans-serif"><text x="260" y="146" font-size="75" letter-spacing="-3" fill="white" font-weight="700">FrameShift</text><text x="264" y="188" font-size="18" fill="#bfbbda" letter-spacing="3">WINDOWS GAME PERFORMANCE</text></g>
+</svg>

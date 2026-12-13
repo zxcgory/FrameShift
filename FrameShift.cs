@@ -62,7 +62,7 @@ partial class GamePanel {
  DockPanel.SetDock(edge,System.Windows.Controls.Dock.Top);frame56.Children.Add(edge);frame56.Children.Add(root);
  logo56.Margin=new Thickness(22,0,0,0);logo56.VerticalAlignment=VerticalAlignment.Center;bar.Children.Add(logo56);
  var mark=new System.Windows.Shapes.Path{Data=Geometry.Parse("M0,23 L9,1 29,1 26,7 14,7 12,12 22,12 19,18 10,18 8,23 Z"),Fill=B("#9875FF"),VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(0,0,9,0)};logo56.Children.Add(mark);
- T(logo56,"FrameShift",19,white,true);T(logo56,"8.0 Preview",12,muted,true).Margin=new Thickness(9,6,0,0);
+ T(logo56,"FrameShift",19,white,true);T(logo56,"8.0.1 Preview",12,muted,true).Margin=new Thickness(9,6,0,0);
  var buttons=new StackPanel{Orientation=Orientation.Horizontal,VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(0,0,6,0)};DockPanel.SetDock(buttons,System.Windows.Controls.Dock.Right);bar.Children.Add(buttons);
  Action toggle=()=>WindowState=WindowState==WindowState.Maximized?WindowState.Normal:WindowState.Maximized;
  Func<string,string,Action,Button> button=(glyph,label,act)=>{
@@ -78,7 +78,7 @@ partial class GamePanel {
  dock.Children.Add(new Border{Background=B("#323747"),Width=1,Height=19,Margin=new Thickness(22,0,0,0)});
  }
  public Shell(){
- light=e.Read("light62.ini").FirstOrDefault()=="1";Title="FrameShift   /   8.0 Preview";Width=Math.Min(1250,SystemParameters.WorkArea.Width);Height=Math.Min(836,SystemParameters.WorkArea.Height);MinWidth=720;MinHeight=500;WindowStartupLocation=WindowStartupLocation.CenterScreen;Background=B(ink);FontFamily=new FontFamily("Segoe UI");UseLayoutRounding=true;
+ light=e.Read("light62.ini").FirstOrDefault()=="1";Title="FrameShift   /   8.0.1 Preview";Width=Math.Min(1250,SystemParameters.WorkArea.Width);Height=Math.Min(836,SystemParameters.WorkArea.Height);MinWidth=720;MinHeight=500;WindowStartupLocation=WindowStartupLocation.CenterScreen;Background=B(ink);FontFamily=new FontFamily("Segoe UI");UseLayoutRounding=true;
  Chrome56();SizeChanged+=delegate{scroll.HorizontalScrollBarVisibility=page==1||ActualWidth>=1020?ScrollBarVisibility.Disabled:ScrollBarVisibility.Auto;};root.Background=B(ink);var side=new Border{Child=new ScrollViewer{Content=left,VerticalScrollBarVisibility=ScrollBarVisibility.Auto},Background=B("#10131B"),Width=206,Padding=new Thickness(14,23,12,10)};DockPanel.SetDock(side,System.Windows.Controls.Dock.Left);root.Children.Add(side);
  scroll.VerticalScrollBarVisibility=ScrollBarVisibility.Auto;scroll.Content=body;scroll.HorizontalScrollBarVisibility=ScrollBarVisibility.Auto;body.MinWidth=728;body.Margin=new Thickness(27,22,27,18);var workspace=new Grid();root.Children.Add(workspace);workspace.Children.Add(scroll);workspace.Children.Add(host);host.Visibility=Visibility.Collapsed;
  e.TopLevel=false;e.FormBorderStyle=F.FormBorderStyle.None;e.Dock=F.DockStyle.Fill;

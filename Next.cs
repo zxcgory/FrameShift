@@ -153,7 +153,7 @@ partial class GamePanel {
  var p=Box(body);T(p,L("Что нужно сделать?","What would you like to do?"),19,white,true,12);
  foreach(int i in new[]{1,5,18,19,4,11,13,14}){if(tier==0&&(i==11||i==13))continue;int j=i;var r=Row(p);r.Margin=new Thickness(0,0,0,7);Btn(r,Title61(j),()=>Go(j),false,185);T(r,Hint61(j),14,muted).VerticalAlignment=VerticalAlignment.Center;}
  p=Box(body);T(p,L("Сообщить об ошибке","Report an issue"),19,white,true,10);
- var data="FrameShift 8.0 Preview\nOS "+Environment.OSVersion.Version+"\n"+Topology()+"\nDXGI unavailable: "+liveFailed+"\nGPU counters: "+(val[1]!="—")+"\nTemperature sensor: "+(sensors[1]!="—");
+ var data="FrameShift 8.0.1 Preview\nOS "+Environment.OSVersion.Version+"\n"+Topology()+"\nDXGI unavailable: "+liveFailed+"\nGPU counters: "+(val[1]!="—")+"\nTemperature sensor: "+(sensors[1]!="—");
  T(p,data,14,muted,false,8);var row=Row(p);Btn(row,L("Сохранить TXT","Save TXT"),()=>{var d=new SaveFileDialog{FileName="FrameShift-report.txt",Filter="Text|*.txt"};if(d.ShowDialog(this)==true)File.WriteAllText(d.FileName,data);});
  Btn(row,L("Открыть GitHub Issues","Open GitHub Issues"),()=>{var slug=e.Read("github61.txt").FirstOrDefault()??"";if(!System.Text.RegularExpressions.Regex.IsMatch(slug,@"^[a-zA-Z0-9_-]+/[a-zA-Z0-9_-][a-zA-Z0-9_.-]*$")){Go(17);return;}Process.Start(new ProcessStartInfo("https://github.com/"+slug+"/issues/new"){UseShellExecute=true});});
  T(p,L("Отчёт содержит только данные выше. Ничего не отправляется автоматически. Репозиторий задаётся в «Обмен и версии».","Only the fields above are exported. No automatic uploads. Set a repository under Share & updates."),13,muted).Margin=new Thickness(0,10,0,0);}

@@ -433,7 +433,7 @@ partial class GamePanel:Form { Shell ui;
  string WorkerPath(){
  string path=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"MemoryWorker.exe");
  using(var file=File.OpenRead(path))using(var sha=System.Security.Cryptography.SHA256.Create()){
- if(BitConverter.ToString(sha.ComputeHash(file)).Replace("-","")!="447A8CE42737A898B3CB5B82C3FEBD1AF8E93DFD3D17E285BD81F8152DB48938")throw new InvalidDataException("Проверка MemoryWorker.exe не пройдена. Распакуйте архив заново.");
+ if(BitConverter.ToString(sha.ComputeHash(file)).Replace("-","")!="A1C5F17FC26A1411C410EF55EFB4085639B0F944344C8C5346B7B3499EF0CE42")throw new InvalidDataException("Проверка MemoryWorker.exe не пройдена. Распакуйте архив заново.");
  }
  return path;
  }
@@ -1081,6 +1081,8 @@ partial class GamePanel:Form { Shell ui;
  static int session=Process.GetCurrentProcess().SessionId;
  [STAThread]static void LegacyMain(){bool first;using(var m=new Mutex(true,@"Local\GameModeDesktop",out first)){wake=new EventWaitHandle(false,EventResetMode.AutoReset,@"Local\GameModeDesktopWake");if(!first){wake.Set();return;}Application.EnableVisualStyles();Application.Run(new GamePanel());}}
 }
+
+
 
 
 
